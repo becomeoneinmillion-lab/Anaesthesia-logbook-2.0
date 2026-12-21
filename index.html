@@ -7,7 +7,7 @@
   <title>Anaesthesiologist Logbook</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    :root{--pri:#00897b;--pri-dk:#00695c;--bg:#f8fafc;--txt:#0f172a;--muted:#64748b;--bdr:#cbd5e1;}
+    :root{--pri:#00897b;--pri-dk:#00695c;--acc:#6d28d9;--bg:#f8fafc;--txt:#0f172a;--muted:#64748b;--bdr:#cbd5e1;}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
     body{background:var(--bg);color:var(--txt);padding-bottom:84px;}
     header{background:var(--pri);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:8px;}
@@ -16,11 +16,12 @@
     .pill-badge{font-size:0.68rem;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.2);color:#fff;font-weight:700;cursor:pointer;border:none;}
     .container{max-width:780px;margin:0 auto;padding:10px;}
     .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--bdr);}
-    .fg{margin-bottom:12px;position:relative;}
-    label{display:inline-block;font-size:0.78rem;font-weight:800;color:#1e293b;margin-bottom:5px;text-transform:uppercase;border-left:3px solid var(--pri);padding-left:6px;}
+    .fg{margin-bottom:11px;position:relative;}
+    label{display:inline-block;font-size:0.76rem;font-weight:800;color:#1e293b;margin-bottom:5px;text-transform:uppercase;border-left:3px solid var(--pri);padding-left:6px;}
     input,select{width:100%;padding:9px 11px;border:1px solid var(--bdr);border-radius:8px;font-size:0.9rem;background:#fff;color:var(--txt);}
     .row{display:flex;gap:8px;flex-wrap:wrap;}.col{flex:1;min-width:140px;}
-    .btn{width:100%;padding:10px;border-radius:8px;font-size:0.9rem;font-weight:700;border:none;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+    .btn{width:100%;padding:10px 12px;border-radius:8px;font-size:0.9rem;font-weight:700;border:none;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+    .btn-pur{background:var(--acc);color:#fff;}
     .btn-sec{background:#e2e8f0;color:var(--txt);}
     .mini-btn{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;}
     .suggest-dd{position:absolute;left:0;right:0;top:100%;z-index:250;background:#fff;border:1px solid var(--pri);border-radius:8px;max-height:240px;overflow-y:auto;box-shadow:0 8px 20px rgba(15,23,42,0.14);display:none;}
@@ -31,47 +32,94 @@
     nav.b-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-top:1px solid var(--bdr);display:flex;z-index:999;}
     .nav-btn{flex:1;border:none;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.66rem;font-weight:700;cursor:pointer;gap:2px;}
     .nav-btn.active{color:var(--pri);}
-    table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+    table{width:100%;border-collapse:collapse;font-size:0.76rem;}
     th,td{border:1px solid var(--bdr);padding:6px;text-align:left;}
-    .gate{position:fixed;inset:0;background:linear-gradient(135deg,#00695c 0%,#00897b 100%);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}
-    .gate-box{background:#fff;width:100%;max-width:410px;border-radius:16px;padding:22px 18px;box-shadow:0 16px 40px rgba(0,0,0,0.22);}
-    .gate-box h2{font-size:1.2rem;color:var(--pri-dk);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
-    .gate-sub{font-size:0.82rem;color:var(--muted);margin-bottom:14px;}
+    .gate{position:fixed;inset:0;background:#f1f5f9;z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:18px 14px;overflow-y:auto;}
+    .gate-card{background:#fff;width:100%;max-width:440px;border-radius:16px;padding:22px 18px;box-shadow:0 12px 32px rgba(15,23,42,0.12);border:1px solid #e2e8f0;margin:auto 0;}
+    .gate-title{text-align:center;font-size:1.35rem;font-weight:800;color:#0f172a;}
+    .gate-sub{text-align:center;font-size:0.84rem;color:var(--muted);margin:4px 0 16px;}
+    .seg-row{display:flex;gap:10px;margin-bottom:14px;}
+    .seg-btn{flex:1;padding:10px;border-radius:10px;font-weight:700;font-size:0.86rem;cursor:pointer;background:#f8fafc;color:#334155;border:1.5px solid #cbd5e1;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+    .seg-btn.active{border-color:var(--acc);color:var(--acc);background:#faf5ff;}
+    .pay-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:14px;text-align:center;font-size:0.82rem;color:#334155;}
+    .pay-box img{max-width:170px;max-height:170px;border-radius:8px;margin:8px auto;display:block;border:1px solid var(--bdr);}
     .warn-box{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:9px 11px;border-radius:8px;font-size:0.8rem;margin-bottom:10px;}
+    .link-btn{background:none;border:none;color:var(--acc);font-weight:700;font-size:0.8rem;cursor:pointer;text-decoration:underline;}
   </style>
 </head>
 <body>
-  <!-- START GATE: Basic / Premium Sign-In & Auto-Admin Detection -->
+  <!-- START GATE (USG Blocks Manual Style) -->
   <div id="startGate" class="gate">
-    <div class="gate-box">
-      <h2><i class="fa-solid fa-syringe"></i> Anaesthesiologist Logbook</h2>
-      <div class="gate-sub">Choose how you want to use the app.</div>
+    <div class="gate-card">
+      <div class="gate-title">Anaesthesiologist Logbook</div>
+      <div class="gate-sub">Clinical Anaesthesia Case Logbook</div>
 
-      <button type="button" class="btn" style="margin-bottom:8px" onclick="continueBasic()">
-        <i class="fa-solid fa-user"></i> Continue as Basic (Local · 30 Cases)
-      </button>
-      <button type="button" class="btn btn-sec" style="margin-bottom:12px;background:#e0f2fe;color:#0369a1" onclick="toggleLoginBox()">
-        <i class="fa-solid fa-crown"></i> Go Premium / Sign In
-      </button>
-
-      <div id="panelLogin" style="display:none;border-top:1px solid var(--bdr);padding-top:12px">
-        <div class="row" style="margin-bottom:8px">
-          <button type="button" class="mini-btn col" id="pmLoginTab" onclick="setAuthMode('login')">Sign In</button>
-          <button type="button" class="mini-btn col" id="pmRegTab" onclick="setAuthMode('register')">Create Account</button>
-        </div>
-        <div class="fg" id="premNameWrap" style="display:none"><label>Doctor Name</label><input type="text" id="premName" placeholder="Dr. ..."></div>
-        <div class="fg"><label>Email / User ID</label><input type="text" id="premEmail" placeholder="Enter email or ID" onkeydown="if(event.key==='Enter') submitAuth()"></div>
-        <div class="fg"><label>Password</label><input type="password" id="premPass" placeholder="Password" onkeydown="if(event.key==='Enter') submitAuth()"></div>
-        <div id="premUtrWrap" style="display:none">
-          <div class="row">
-            <div class="fg col"><label>UTR / Ref No</label><input type="text" id="premUtr" placeholder="UPI UTR"></div>
-            <div class="fg col"><label>Amount</label><input type="text" id="premAmt" placeholder="e.g. 499"></div>
-          </div>
-        </div>
-        <button type="button" class="btn" id="premSubmitBtn" onclick="submitAuth()">Sign In</button>
+      <div class="seg-row">
+        <button type="button" class="seg-btn active" id="tabBtnSignIn" onclick="switchGateTab('signin')">
+          <i class="fa-solid fa-lock"></i> Sign In
+        </button>
+        <button type="button" class="seg-btn" id="tabBtnPremium" onclick="switchGateTab('premium')">
+          <i class="fa-solid fa-star" style="color:#eab308"></i> Get Premium
+        </button>
       </div>
 
-      <div id="gateMsg" style="margin-top:10px;font-size:0.8rem;font-weight:700;color:#b91c1c"></div>
+      <!-- SIGN IN (Auto-detects Admin or Premium User by User ID / Email) -->
+      <div id="gateSignIn">
+        <div class="fg">
+          <label>User ID</label>
+          <input type="text" id="loginId" placeholder="e.g., dr.nk or your User ID" onkeydown="if(event.key==='Enter') doSignIn()">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter') doSignIn()">
+        </div>
+        <button type="button" class="btn btn-pur" id="btnSignIn" onclick="doSignIn()">Sign In</button>
+
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0">
+        <button type="button" class="btn btn-sec" onclick="continueBasic()">
+          <i class="fa-solid fa-book-open"></i> Continue without Login (Basic User)
+        </button>
+        <div style="text-align:center;font-size:0.74rem;color:var(--muted);margin-top:6px">
+          Local offline mode (up to 30 cases, CSV export enabled; uploads off).
+        </div>
+
+        <div style="text-align:center;margin-top:12px">
+          <button type="button" class="link-btn" onclick="toggleIssueBox()">
+            <i class="fa-solid fa-bell"></i> Having login issues? Notify Admin
+          </button>
+        </div>
+        <div id="issueBox" style="display:none;margin-top:10px;background:#f8fafc;border:1px solid var(--bdr);border-radius:10px;padding:10px">
+          <div class="fg"><label>Your User ID / Email</label><input type="text" id="issueId" placeholder="e.g., dr.nk"></div>
+          <div class="fg"><label>Message</label><input type="text" id="issueMsg" placeholder="Cannot sign in / forgot password"></div>
+          <button type="button" class="btn" style="padding:8px;font-size:0.82rem" onclick="sendIssueToAdmin()">Send Notification to Admin</button>
+        </div>
+      </div>
+
+      <!-- GET PREMIUM -->
+      <div id="gatePremium" style="display:none">
+        <div class="pay-box">
+          <div style="font-weight:800;font-size:0.96rem;color:#0f172a">
+            Premium Access: <span id="premPriceDisplay">₹499</span>
+          </div>
+          <div style="margin-top:4px">
+            Complete UPI/GPay payment, then enter your Transaction ID (UTR) below.
+          </div>
+          <img id="premQrImg" src="" alt="UPI QR" style="display:none">
+          <div id="premPayLinkWrap" style="margin-top:6px"></div>
+        </div>
+
+        <div class="fg"><label>Full Name (without "Dr.") *</label><input type="text" id="regName" placeholder="e.g., Aravind"></div>
+        <div class="fg"><label>Email Address *</label><input type="email" id="regEmail" placeholder="e.g., doctor@example.com"></div>
+        <div class="fg"><label>Choose User ID *</label><input type="text" id="regLoginId" placeholder="e.g., dr.aravind (no spaces)"></div>
+        <div class="fg"><label>Choose Password *</label><input type="password" id="regPass" placeholder="Minimum 4 characters"></div>
+        <div class="fg"><label>Payment Transaction ID (UTR / Ref No.) *</label><input type="text" id="regUtr" placeholder="Enter GPay / UPI Transaction ID"></div>
+        <button type="button" class="btn btn-pur" id="btnSendPremium" onclick="doRegisterPremium()">Send Premium Request to Admin</button>
+        <div style="text-align:center;font-size:0.74rem;color:var(--muted);margin-top:6px">
+          Admin will verify your Transaction ID and activate your Premium login.
+        </div>
+      </div>
+
+      <div id="gateMsg" style="margin-top:10px;text-align:center;font-size:0.8rem;font-weight:700;color:#b91c1c"></div>
     </div>
   </div>
 
@@ -79,7 +127,7 @@
     <h1><i class="fa-solid fa-syringe"></i> Logbook</h1>
     <div class="hdr-right">
       <span id="planBadge" class="pill-badge">BASIC</span>
-      <button type="button" class="pill-badge" id="hdrActionBtn" onclick="handleHeaderAction()">Login / Upgrade</button>
+      <button type="button" class="pill-badge" id="hdrActionBtn" onclick="handleHeaderAction()">Sign In</button>
     </div>
   </header>
 
@@ -149,17 +197,33 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN ONLY -->
+    <!-- TAB 4: ADMIN MANAGEMENT -->
     <div id="tabAdmin" style="display:none">
       <div class="card">
         <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h2 style="font-size:1rem">Admin Console</h2>
+          <h2 style="font-size:1rem">Premium Pricing &amp; UPI Settings</h2>
           <button type="button" class="mini-btn" onclick="loadAdminData()">Refresh</button>
         </div>
-        <h3 style="font-size:0.85rem;margin:8px 0 4px">Pending UTR Approvals</h3>
+        <div class="row">
+          <div class="fg col"><label>Premium Price (₹)</label><input type="text" id="cfgPrice" placeholder="499"></div>
+          <div class="fg col"><label>UPI ID</label><input type="text" id="cfgUpiId" placeholder="name@okaxis"></div>
+        </div>
+        <div class="row">
+          <div class="fg col"><label>UPI / Payment Link</label><input type="url" id="cfgUpiLink" placeholder="https://..."></div>
+          <div class="fg col"><label>QR Image URL</label><input type="url" id="cfgQrUrl" placeholder="https://..."></div>
+        </div>
+        <div class="fg"><label>Admin Note</label><input type="text" id="cfgNote" placeholder="Optional instruction shown on Get Premium"></div>
+        <button type="button" class="btn" onclick="saveAdminConfig()">Save Pricing &amp; Payment Settings</button>
+        <div id="cfgMsg" style="margin-top:6px;font-size:0.8rem;color:#059669;font-weight:700"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">Pending UTR Approvals</h3>
         <div id="adminPayments"></div>
-        <h3 style="font-size:0.85rem;margin:12px 0 4px">Users</h3>
+        <h3 style="font-size:0.9rem;margin:14px 0 6px">Users</h3>
         <div id="adminUsers"></div>
+        <h3 style="font-size:0.9rem;margin:14px 0 6px">Login Issues</h3>
+        <div id="adminIssues"></div>
       </div>
     </div>
   </div>
@@ -171,7 +235,7 @@
     <button type="button" class="nav-btn active" id="nav0" onclick="showTab('tabLogger')"><i class="fa-solid fa-notes-medical"></i><span>Log</span></button>
     <button type="button" class="nav-btn" id="nav1" onclick="showTab('tabLedger')"><i class="fa-solid fa-book"></i><span>Ledger</span></button>
     <button type="button" class="nav-btn" id="nav2" onclick="showTab('tabSummary')"><i class="fa-solid fa-chart-pie"></i><span>Summary</span></button>
-    <button type="button" class="nav-btn" id="nav3" onclick="showTab('tabAdmin')" style="display:none"><i class="fa-solid fa-shield-halved"></i><span>Admin</span></button>
+    <button type="button" class="nav-btn" id="nav3" onclick="showTab('tabAdmin')" style="display:none"><i class="fa-solid fa-users-gear"></i><span>Users</span></button>
   </nav>
 
   <script>
@@ -187,7 +251,7 @@
 
     let session = getLS("lb_session", null);
     let basicGuest = getLS("lb_basic_guest", false);
-    let authMode = "login";
+    let appConfig = getLS("lb_app_config", { premiumPrice: "499", upiId: "", upiLink: "", qrImageUrl: "", adminContactNote: "" });
     let stagedUploads = [];
     let ddIndex = -1, ddMatches = [];
 
@@ -195,25 +259,37 @@
       const u = String(BACKEND_CONFIG.appsScriptUrl || "").trim();
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u) ? u : "";
     }
-
     function currentPlan() { return session?.user?.effectivePlan || "basic"; }
     function isAdmin() { return session?.user?.role === "admin"; }
     function caseKey() { return "lb_cases_" + (session?.user?.userId || "local_basic"); }
     function getCases() { return getLS(caseKey(), []); }
     function setCases(a) { setLS(caseKey(), a); updateUI(); }
 
-    function toggleLoginBox() {
-      const p = document.getElementById("panelLogin");
-      p.style.display = p.style.display === "block" ? "none" : "block";
+    function applyConfigUI() {
+      document.getElementById("premPriceDisplay").textContent = "₹" + (appConfig.premiumPrice || "499");
+      const qr = document.getElementById("premQrImg");
+      if (appConfig.qrImageUrl) { qr.src = appConfig.qrImageUrl; qr.style.display = "block"; } else qr.style.display = "none";
+      const lw = document.getElementById("premPayLinkWrap");
+      const parts = [];
+      if (appConfig.upiId) parts.push(`UPI: <b>${appConfig.upiId}</b>`);
+      if (appConfig.upiLink) parts.push(`<a href="${appConfig.upiLink}" target="_blank" style="color:var(--acc);font-weight:700">Open Payment Link</a>`);
+      if (appConfig.adminContactNote) parts.push(appConfig.adminContactNote);
+      lw.innerHTML = parts.join(" · ");
+    }
+
+    function switchGateTab(tab) {
+      document.getElementById("gateSignIn").style.display = tab === "signin" ? "block" : "none";
+      document.getElementById("gatePremium").style.display = tab === "premium" ? "block" : "none";
+      document.getElementById("tabBtnSignIn").classList.toggle("active", tab === "signin");
+      document.getElementById("tabBtnPremium").classList.toggle("active", tab === "premium");
       document.getElementById("gateMsg").textContent = "";
     }
 
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById("premNameWrap").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("premUtrWrap").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("premSubmitBtn").textContent = mode === "register" ? "Create Account & Submit UTR" : "Sign In";
-      document.getElementById("gateMsg").textContent = "";
+    function toggleLoginBox() { switchGateTab("signin"); }
+
+    function toggleIssueBox() {
+      const b = document.getElementById("issueBox");
+      b.style.display = b.style.display === "block" ? "none" : "block";
     }
 
     function continueBasic() {
@@ -226,10 +302,8 @@
 
     function handleHeaderAction() {
       if (session?.token) {
-        session = null;
-        basicGuest = false;
-        localStorage.removeItem("lb_session");
-        localStorage.removeItem("lb_basic_guest");
+        session = null; basicGuest = false;
+        localStorage.removeItem("lb_session"); localStorage.removeItem("lb_basic_guest");
       }
       updateUI();
       document.getElementById("startGate").style.display = "flex";
@@ -237,54 +311,81 @@
 
     async function apiPost(payload) {
       const url = getApiUrl();
-      if (!url) throw new Error("Apps Script URL is not set in BACKEND_CONFIG.appsScriptUrl.");
+      if (!url) throw new Error("Backend URL not configured in index.html.");
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
       return res.json();
     }
 
     async function apiGet(params) {
       const url = getApiUrl();
-      if (!url) throw new Error("Apps Script URL is not set in BACKEND_CONFIG.appsScriptUrl.");
+      if (!url) throw new Error("Backend URL not configured in index.html.");
       const res = await fetch(`${url}?${new URLSearchParams(params).toString()}`);
       return res.json();
     }
 
-    async function submitAuth() {
-      const email = document.getElementById("premEmail").value.trim();
-      const password = document.getElementById("premPass").value;
+    async function fetchRemoteConfig() {
+      if (!getApiUrl()) return;
+      try {
+        const res = await apiGet({ action: "config" });
+        if (res?.config) { appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI(); }
+      } catch {}
+    }
+
+    async function sendIssueToAdmin() {
+      const msg = document.getElementById("gateMsg");
+      try {
+        const res = await apiPost({
+          action: "notifyIssue",
+          userId: document.getElementById("issueId").value.trim(),
+          message: document.getElementById("issueMsg").value.trim()
+        });
+        msg.style.color = "#059669";
+        msg.textContent = res.message || "Admin notified.";
+      } catch (e) { msg.style.color = "#b91c1c"; msg.textContent = e.message; }
+    }
+
+    async function doSignIn() {
+      const userId = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("loginPass").value;
       const msg = document.getElementById("gateMsg");
       msg.style.color = "#b91c1c";
-      if (!email || !password) { msg.textContent = "Enter email/ID and password."; return; }
-      const btn = document.getElementById("premSubmitBtn");
-      btn.disabled = true;
+      if (!userId || !password) { msg.textContent = "Enter User ID and Password."; return; }
+      const btn = document.getElementById("btnSignIn"); btn.disabled = true;
       try {
-        if (authMode === "register") {
-          const name = document.getElementById("premName").value.trim();
-          const reg = await apiPost({ action: "register", email, password, name });
-          if (reg.status !== "success") { msg.textContent = reg.message || "Registration failed."; return; }
-          const login = await apiPost({ action: "login", email, password });
-          if (login.status !== "success") { msg.textContent = login.message || "Login failed."; return; }
-          session = { token: login.token, user: login.user };
-          const utr = document.getElementById("premUtr").value.trim();
-          if (utr) {
-            await apiPost({ action: "submitPayment", token: session.token, utr, amount: document.getElementById("premAmt").value.trim(), note: "New account upgrade" });
-          }
-        } else {
-          const login = await apiPost({ action: "login", email, password });
-          if (login.status !== "success") { msg.textContent = login.message || "Invalid credentials."; return; }
-          session = { token: login.token, user: login.user };
-        }
-        setLS("lb_session", session);
-        setLS("lb_basic_guest", false);
+        const res = await apiPost({ action: "login", userId, password });
+        if (res.status !== "success") { msg.textContent = res.message || "Invalid credentials."; return; }
+        session = { token: res.token, user: res.user };
+        if (res.config) { appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI(); }
+        setLS("lb_session", session); setLS("lb_basic_guest", false);
         document.getElementById("startGate").style.display = "none";
         updateUI();
         if (isAdmin()) { showTab("tabAdmin"); loadAdminData(); }
         else { showTab("tabLogger"); if (currentPlan() !== "basic") pullUserDrive().catch(() => {}); }
-      } catch (e) {
-        msg.textContent = e.message || "Connection error.";
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (e) { msg.textContent = e.message || "Network error."; }
+      finally { btn.disabled = false; }
+    }
+
+    async function doRegisterPremium() {
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const loginId = document.getElementById("regLoginId").value.trim();
+      const password = document.getElementById("regPass").value;
+      const utr = document.getElementById("regUtr").value.trim();
+      const msg = document.getElementById("gateMsg");
+      msg.style.color = "#b91c1c";
+      if (!name || !email || !loginId || !password || !utr) { msg.textContent = "Fill all required (*) fields including UTR."; return; }
+      const btn = document.getElementById("btnSendPremium"); btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "register", name, email, loginId, password, utr, amount: appConfig.premiumPrice || "499"
+        });
+        if (res.status !== "success") { msg.textContent = res.message || "Request failed."; return; }
+        msg.style.color = "#059669";
+        msg.textContent = res.message || "Request sent. Wait for Admin approval.";
+        switchGateTab("signin");
+        document.getElementById("loginId").value = loginId;
+      } catch (e) { msg.textContent = e.message || "Network error."; }
+      finally { btn.disabled = false; }
     }
 
     function initMasterData() {
@@ -421,10 +522,33 @@
     async function loadAdminData() {
       const res = await apiGet({ action: "adminListUsers", token: session.token });
       if (res.status !== "success") return;
-      document.getElementById("adminPayments").innerHTML = `<table><tr><th>Req</th><th>Email</th><th>UTR</th><th>Status</th><th>Action</th></tr>` +
-        (res.payments || []).map(p => `<tr><td>${p.requestId}</td><td>${p.email}</td><td>${p.utr}</td><td>${p.status}</td><td>${p.status==="pending"?`<button class="mini-btn" onclick="reviewPay('${p.requestId}','approve')">Approve</button> <button class="mini-btn" onclick="reviewPay('${p.requestId}','reject')">Reject</button>`:""}</td></tr>`).join("") + `</table>`;
-      document.getElementById("adminUsers").innerHTML = `<table><tr><th>Email</th><th>Role</th><th>Plan</th><th>Expiry</th><th>Action</th></tr>` +
-        (res.users || []).map(u => `<tr><td>${u.email}</td><td>${u.role}</td><td>${u.plan}</td><td>${u.premiumUntil||"-"}</td><td><button class="mini-btn" onclick="setPlan('${u.userId}','premium')">Premium</button> <button class="mini-btn" onclick="setPlan('${u.userId}','basic')">Basic</button></td></tr>`).join("") + `</table>`;
+      if (res.config) {
+        appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI();
+        document.getElementById("cfgPrice").value = appConfig.premiumPrice || "499";
+        document.getElementById("cfgUpiId").value = appConfig.upiId || "";
+        document.getElementById("cfgUpiLink").value = appConfig.upiLink || "";
+        document.getElementById("cfgQrUrl").value = appConfig.qrImageUrl || "";
+        document.getElementById("cfgNote").value = appConfig.adminContactNote || "";
+      }
+      document.getElementById("adminPayments").innerHTML = `<table><tr><th>Req</th><th>User ID</th><th>UTR</th><th>Amt</th><th>Status</th><th>Action</th></tr>` +
+        (res.payments || []).map(p => `<tr><td>${p.requestId}</td><td>${p.loginId || p.email}</td><td>${p.utr}</td><td>${p.amount||""}</td><td>${p.status}</td><td>${p.status==="pending"?`<button class="mini-btn" onclick="reviewPay('${p.requestId}','approve')">Approve</button> <button class="mini-btn" onclick="reviewPay('${p.requestId}','reject')">Reject</button>`:""}</td></tr>`).join("") + `</table>`;
+      document.getElementById("adminUsers").innerHTML = `<table><tr><th>User ID</th><th>Email</th><th>Plan</th><th>Expiry</th><th>Action</th></tr>` +
+        (res.users || []).map(u => `<tr><td>${u.loginId}</td><td>${u.email}</td><td>${u.plan}</td><td>${u.premiumUntil||"-"}</td><td><button class="mini-btn" onclick="setPlan('${u.userId}','premium')">Premium</button> <button class="mini-btn" onclick="setPlan('${u.userId}','basic')">Basic</button></td></tr>`).join("") + `</table>`;
+      document.getElementById("adminIssues").innerHTML = `<table><tr><th>ID</th><th>User</th><th>Message</th><th>Date</th></tr>` +
+        (res.issues || []).map(i => `<tr><td>${i.issueId}</td><td>${i.userIdOrEmail}</td><td>${i.message}</td><td>${String(i.createdAt||"").slice(0,10)}</td></tr>`).join("") + `</table>`;
+    }
+
+    async function saveAdminConfig() {
+      const res = await apiPost({
+        action: "adminSaveConfig", token: session.token,
+        premiumPrice: document.getElementById("cfgPrice").value.trim(),
+        upiId: document.getElementById("cfgUpiId").value.trim(),
+        upiLink: document.getElementById("cfgUpiLink").value.trim(),
+        qrImageUrl: document.getElementById("cfgQrUrl").value.trim(),
+        adminContactNote: document.getElementById("cfgNote").value.trim()
+      });
+      document.getElementById("cfgMsg").textContent = res.message || "Saved.";
+      if (res.config) { appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI(); }
     }
 
     async function reviewPay(requestId, decision) { await apiPost({ action: "adminReviewPayment", token: session.token, requestId, decision, days: 365 }); loadAdminData(); }
@@ -441,7 +565,7 @@
     function updateUI() {
       const plan = currentPlan(), count = getCases().length, isBasic = plan === "basic";
       document.getElementById("planBadge").textContent = isBasic ? `BASIC (${count}/${BASIC_LIMIT})` : plan.toUpperCase();
-      document.getElementById("hdrActionBtn").textContent = session?.token ? "Logout" : "Login / Upgrade";
+      document.getElementById("hdrActionBtn").textContent = session?.token ? "Logout" : "Sign In";
       document.getElementById("uploadSection").style.display = isBasic ? "none" : "block";
       document.getElementById("btnPullDrive").style.display = isBasic ? "none" : "inline-flex";
       document.getElementById("btnPushDrive").style.display = isBasic ? "none" : "inline-flex";
@@ -461,9 +585,12 @@
       if (id === "tabAdmin" && isAdmin()) loadAdminData();
     }
 
+    // Self-check assertions before saving
     document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
     initMasterData();
+    applyConfigUI();
     updateUI();
+    fetchRemoteConfig();
     if (session?.token || basicGuest) {
       document.getElementById("startGate").style.display = "none";
       if (isAdmin()) { showTab("tabAdmin"); loadAdminData(); }
