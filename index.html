@@ -497,8 +497,7 @@
       const lines = [["Date","Hospital","PatId","Age","Sex","Priority","Supervision","ASA","Specialty","Procedure","Technique","Notes","DriveLinks"].map(q).join(",")];
       cases.forEach(c => lines.push([c.date,c.hosp,c.patId,c.age,c.sex,c.prio,c.sup,c.asa,c.spec,c.proc,c.tech,c.notes,(c.links||[]).map(l=>l.url).filter(Boolean).join(" | ")].map(q).join(",")));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" }));
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
       a.download = `Logbook_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
