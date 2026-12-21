@@ -115,9 +115,9 @@
 
     <!-- TAB 4: ACCOUNT & ADMIN -->
     <div id="tabAccount" style="display:none">
-      <div class="card">
-        <h2 style="font-size:1rem;margin-bottom:8px">Apps Script Endpoint</h2>
-        <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveApiUrl()">
+      <div class="card" id="backendStatusCard">
+        <h2 style="font-size:1rem;margin-bottom:6px">Backend Connection</h2>
+        <div id="backendStatusText" style="font-size:0.84rem;color:var(--muted)">Managed via embedded Google Apps Script backend.</div>
       </div>
 
       <div id="authCard" class="card">
@@ -203,12 +203,29 @@
       updatePlanUI();
     }
 
+    const BACKEND_CONFIG = {
+      // Paste your deployed Google Apps Script Web App URL (/exec) here.
+      // This acts as the centralized backend for login, user management, UTR approvals, and per-user Drive sync.
+      appsScriptUrl: "https://script.google.com/macros/s/AKfycbyiLpmndREkGAVuMBadUhA9xtKk9hNJyacNTIi76UAHUex1A4_z0e0xVw2eB2BgJC-S/exec",
+      lockToEmbeddedUrl: true
+    };
+
+    function isValidAppsScriptUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(url || "").trim());
+    }
+
     function saveApiUrl() {
-      setLS("lb_api_url", document.getElementById("apiUrl").value.trim());
+      if (BACKEND_CONFIG.lockToEmbeddedUrl) return;
+      const val = document.getElementById("apiUrl").value.trim();
+      if (isValidAppsScriptUrl(val)) setLS("lb_api_url", val);
     }
 
     function getApiUrl() {
-      return (document.getElementById("apiUrl").value || getLS("lb_api_url", "")).trim();
+      const embedded = String(BACKEND_CONFIG.appsScriptUrl || "").trim();
+      if (BACKEND_CONFIG.lockToEmbeddedUrl) {
+        return isValidAppsScriptUrl(embedded) ? embedded : "";
+      }
+      return (isValidAppsScriptUrl(embedded) ? embedded : (getLS("lb_api_url", "") || "")).trim();
     }
 
     function initMasterData() {
@@ -317,7 +334,7 @@
 
     async function apiPost(payload) {
       const url = getApiUrl();
-      if (!url) throw new Error("Set Google Apps Script URL in Account tab.");
+      if (!url) throw new Error("Embedded Google Apps Script URL is not configured in index.html.");
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -328,7 +345,7 @@
 
     async function apiGet(params) {
       const url = getApiUrl();
-      if (!url) throw new Error("Set Google Apps Script URL in Account tab.");
+      if (!url) throw new Error("Embedded Google Apps Script URL is not configured in index.html.");
       const qs = new URLSearchParams(params).toString();
       const res = await fetch(`${url}?${qs}`, { method: "GET" });
       return res.json();
@@ -560,9 +577,20 @@
       if (id === "tabAccount" && session?.user?.role === "admin") loadAdminData();
     }
 
+    function syncBackendStatusUI() {
+      const el = document.getElementById("backendStatusText");
+      if (!el) return;
+      const url = getApiUrl();
+      if (url) {
+        el.innerHTML = `<span style="color:#059669;font-weight:700"><i class="fa-solid fa-circle-check"></i> Connected to embedded Apps Script backend</span>`;
+      } else {
+        el.innerHTML = `<span style="color:#b45309;font-weight:700"><i class="fa-solid fa-triangle-exclamation"></i> Replace BACKEND_CONFIG.appsScriptUrl inside index.html with your /exec URL.</span>`;
+      }
+    }
+
     document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
-    document.getElementById("apiUrl").value = getLS("lb_api_url", "");
     initMasterData();
+    syncBackendStatusUI();
     updatePlanUI();
   </script>
 </body>
