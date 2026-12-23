@@ -581,10 +581,52 @@
     }
 
     function openImgModal(src, driveUrl) {
-      document.getElementById("imgModalSrc").src = src || "";
+      const modal = document.getElementById("imgModal");
+      const img = document.getElementById("imgModalSrc");
       const dl = document.getElementById("imgModalDrive");
+      let frame = document.getElementById("imgModalFrame");
+      let note = document.getElementById("imgModalNote");
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.id = "imgModalFrame";
+        frame.style.cssText = "width:100%;max-width:720px;height:72vh;border:none;border-radius:10px;background:#fff;display:none;";
+        img.parentNode.insertBefore(frame, img.nextSibling);
+      }
+      if (!note) {
+        note = document.createElement("div");
+        note.id = "imgModalNote";
+        note.style.cssText = "color:#e2e8f0;font-size:0.88rem;text-align:center;padding:18px;max-width:420px;display:none;";
+        frame.parentNode.insertBefore(note, frame.nextSibling);
+      }
+
+      const isDataImg = Boolean(src && String(src).startsWith("data:image/"));
+      if (isDataImg) {
+        img.src = src;
+        img.style.display = "block";
+        frame.style.display = "none";
+        note.style.display = "none";
+      } else if (driveUrl) {
+        const m = String(driveUrl).match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const fid = m ? m[1] : "";
+        img.style.display = "none";
+        if (fid) {
+          frame.src = `https://drive.google.com/file/d/${fid}/preview`;
+          frame.style.display = "block";
+          note.style.display = "none";
+        } else {
+          frame.style.display = "none";
+          note.textContent = "Direct inline preview is unavailable for this file. Use Open in Cloud to view it.";
+          note.style.display = "block";
+        }
+      } else {
+        img.style.display = "none";
+        frame.style.display = "none";
+        note.textContent = "No preview available for this attachment.";
+        note.style.display = "block";
+      }
+
       if (driveUrl) { dl.href = driveUrl; dl.style.display = "inline-flex"; } else dl.style.display = "none";
-      document.getElementById("imgModal").style.display = "flex";
+      modal.style.display = "flex";
     }
 
     async function saveCase() {
@@ -671,17 +713,15 @@
         const synced = links.filter(l => l.url).length;
         const syncBadge = isBasic ? "" : (links.length ? (synced === links.length ? `<span class="badge-ok"><i class="fa-solid fa-cloud-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><i class="fa-solid fa-triangle-exclamation"></i> Local Only (${synced}/${links.length})</span>`) : `<span class="badge-ok">Cloud Ready</span>`);
         const mediaHtml = isBasic ? "" : links.map((l, i) => {
-          let previewSrc = l.thumb || "";
-          if (!previewSrc && l.url) {
-            const m = String(l.url).match(/\/d\/([a-zA-Z0-9_-]+)/);
-            const fid = l.fileId || (m ? m[1] : "");
-            if (fid && l.mimeType !== "application/pdf") {
-              previewSrc = `https://drive.google.com/thumbnail?id=${fid}&sz=w400`;
-            }
-          }
           const isPdf = l.mimeType === "application/pdf" || String(l.name || "").toLowerCase().endsWith(".pdf");
+          const hasLocalThumb = Boolean(l.thumb && String(l.thumb).startsWith("data:image/"));
+          const previewBtn = hasLocalThumb
+            ? `<img src="${l.thumb}" class="thumb-img" data-preview="${ci}:${i}" alt="Attachment preview">`
+            : (isPdf
+                ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-file-pdf"></i> Preview PDF ${i+1}</button>`
+                : (l.url ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-image"></i> Preview ${i+1}</button>` : ""));
           return `
-            ${previewSrc ? `<img src="${previewSrc}" class="thumb-img" data-preview="${ci}:${i}" title="Tap to preview">` : (isPdf ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-file-pdf"></i> Preview PDF ${i+1}</button>` : "")}
+            ${previewBtn}
             ${l.url ? `<a href="${l.url}" target="_blank" class="mini-btn" style="background:#0d9488;color:#fff;border:none"><i class="fa-solid fa-cloud"></i> Cloud ${i+1}</a>` : ""}
           `;
         }).join("");
@@ -913,12 +953,7 @@
         const [ci, fi] = prevEl.dataset.preview.split(":").map(Number);
         const item = window._ledgerRows?.[ci]?.links?.[fi];
         if (item) {
-          let src = item.thumb || "";
-          if (!src && item.url) {
-            const m = String(item.url).match(/\/d\/([a-zA-Z0-9_-]+)/);
-            const fid = item.fileId || (m ? m[1] : "");
-            if (fid) src = `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`;
-          }
+          const src = (item.thumb && String(item.thumb).startsWith("data:image/")) ? item.thumb : "";
           openImgModal(src, item.url || "");
         }
       }
