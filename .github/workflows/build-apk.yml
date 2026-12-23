@@ -12,9 +12,14 @@ on:
           - debug
           - release-aab
           - release-apk
+      release_tag:
+        description: "GitHub Release tag (used for release-aab / release-apk; blank = v<run_number>)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -161,3 +166,31 @@ jobs:
           name: logbook-release-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-error: true
+
+      - name: Resolve release tag
+        id: tag
+        if: inputs.build_type == 'release-aab' || inputs.build_type == 'release-apk'
+        run: |
+          if [ -n "${{ inputs.release_tag }}" ]; then
+            echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish Release AAB to GitHub Releases
+        if: inputs.build_type == 'release-aab'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Logbook ${{ steps.tag.outputs.tag }} (AAB)
+          generate_release_notes: true
+          files: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Publish Release APK to GitHub Releases
+        if: inputs.build_type == 'release-apk'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Logbook ${{ steps.tag.outputs.tag }} (APK)
+          generate_release_notes: true
+          files: android/app/build/outputs/apk/release/*.apk
