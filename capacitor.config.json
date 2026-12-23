@@ -1,0 +1,15 @@
+{
+  "appId": "com.anaesthesia.logbook",
+  "appName": "Anaesthesiologist Logbook",
+  "webDir": "www",
+  "server": {
+    "url": "https://becomeoneinmillion-lab.github.io/Anaesthesia-logbook-2.0/",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

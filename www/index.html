@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#00897b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Logbook">
+  <title>Anaesthesiologist Logbook</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{--pri:#00897b;--pri-dk:#00695c;--acc:#6d28d9;--bg:#f8fafc;--txt:#0f172a;--muted:#64748b;--bdr:#cbd5e1;}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--txt);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+    header{background:var(--pri);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,0.12);}
+    header h1{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:7px;}
+    .hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+    .pill-badge{font-size:0.68rem;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.2);color:#fff;font-weight:700;cursor:pointer;border:none;}
+    .container{max-width:780px;margin:0 auto;padding:10px;}
+    .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--bdr);box-shadow:0 1px 3px rgba(0,0,0,0.03);}
+    .fg{margin-bottom:13px;position:relative;}
+    .lbl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;}
+    label{display:inline-block;font-size:0.78rem;font-weight:800;color:#1e293b;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.03em;border-left:3px solid var(--pri);padding-left:6px;}
+    input[type="text"],input[type="number"],input[type="date"],input[type="password"],input[type="email"],input[type="url"],input[type="search"],select{width:100%;padding:9px 11px;border:1px solid var(--bdr);border-radius:8px;font-size:0.9rem;background:#fff;color:var(--txt);}
+    input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 2.5px rgba(0,137,123,0.16);}
+    .row{display:flex;gap:8px;flex-wrap:wrap;}.col{flex:1;min-width:140px;}
+    .pill-group{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;}
+    .pill-lbl{display:inline-block;cursor:pointer;user-select:none;}.pill-lbl input{display:none;}
+    .pill-sp{display:inline-flex;align-items:center;padding:3px 8px;border-radius:10px;font-size:0.68rem;font-weight:600;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;}
+    .pill-lbl input[type="radio"]:checked+.pill-sp{background:#00897b;color:#fff;border-color:#004d40;}
+    .pill-lbl.comorbid input:checked+.pill-sp{background:#0284c7;color:#fff;border-color:#0369a1;}
+    .pill-lbl.analgesia input:checked+.pill-sp{background:#059669;color:#fff;border-color:#047857;}
+    .pill-lbl.comp input:checked+.pill-sp{background:#ef4444;color:#fff;border-color:#b91c1c;}
+    .pill-lbl.postop input:checked+.pill-sp{background:#0d9488;color:#fff;border-color:#0f766e;}
+    .pill-lbl.painScore input:checked+.pill-sp{background:#8b5cf6;color:#fff;border-color:#6d28d9;}
+    .pill-lbl.comp input[value="Nil"]:checked+.pill-sp,.pill-lbl.comorbid input[value="Nil"]:checked+.pill-sp{background:#10b981;color:#fff;border-color:#047857;}
+    .cond-box{background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:10px;padding:11px;margin-bottom:13px;display:none;}
+    .suggest-dd{position:absolute;left:0;right:0;top:100%;z-index:250;background:#fff;border:1px solid var(--pri);border-radius:8px;max-height:240px;overflow-y:auto;box-shadow:0 8px 20px rgba(15,23,42,0.14);display:none;}
+    .suggest-item{padding:8px 10px;font-size:0.84rem;cursor:pointer;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:8px;}
+    .suggest-item:hover,.suggest-item.active{background:#f0fdfa;color:var(--pri-dk);font-weight:700;}
+    .suggest-meta{font-size:0.68rem;color:var(--muted);white-space:nowrap;}
+    .btn{width:100%;padding:10px 12px;border-radius:8px;font-size:0.9rem;font-weight:700;border:none;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+    .btn-pur{background:var(--acc);color:#fff;}
+    .btn-sec{background:#e2e8f0;color:var(--txt);}
+    .mini-btn{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:4px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none;}
+    .case-item{background:#fff;border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:10px;}
+    .d-box{background:#f8fafc;border-radius:6px;padding:8px 10px;margin:7px 0;font-size:0.81rem;line-height:1.45;border-left:3px solid var(--pri);}
+    .thumb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;}
+    .thumb-img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--pri);cursor:pointer;background:#f1f5f9;}
+    .badge-ok{background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+    .badge-warn{background:#fef3c7;color:#b45309;border:1px solid #fde68a;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
+    .stat-grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+    @media(min-width:520px){.stat-grid-4{grid-template-columns:repeat(4,1fr);}}
+    .stat-box{background:#fff;border:1px solid var(--bdr);border-radius:8px;padding:10px 8px;text-align:center;}
+    .stat-num{font-size:1.25rem;font-weight:800;color:var(--txt);}
+    .stat-lbl{font-size:0.65rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-top:2px;}
+    .chart-container{display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap;padding:8px 0;}
+    .donut-wrap{position:relative;width:126px;height:126px;display:flex;align-items:center;justify-content:center;}
+    .donut-center{position:absolute;text-align:center;pointer-events:none;}
+    .donut-center .dc-num{font-size:1.1rem;font-weight:800;}
+    .donut-center .dc-lbl{font-size:0.6rem;color:var(--muted);font-weight:700;text-transform:uppercase;}
+    .legend-item{display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:600;color:#334155;margin-top:4px;}
+    .legend-dot{width:9px;height:9px;border-radius:3px;}
+    .bar-row{margin-bottom:8px;font-size:0.78rem;}
+    .bar-lbl{display:flex;justify-content:space-between;margin-bottom:3px;font-weight:600;}
+    .bar-track{height:7px;background:#e2e8f0;border-radius:4px;overflow:hidden;}
+    .bar-fill{height:100%;border-radius:4px;}
+    nav.b-nav{position:fixed;bottom:0;left:0;right:0;height:calc(62px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid var(--bdr);display:flex;z-index:999;}
+    .nav-btn{flex:1;border:none;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.66rem;font-weight:700;cursor:pointer;gap:2px;}
+    .nav-btn.active{color:var(--pri);}
+    table{width:100%;border-collapse:collapse;font-size:0.76rem;}
+    th,td{border:1px solid var(--bdr);padding:6px;text-align:left;}
+    .gate{position:fixed;inset:0;background:#f1f5f9;z-index:2000;display:flex;align-items:center;justify-content:center;padding:18px 14px;overflow-y:auto;}
+    .gate-card{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:22px 18px;box-shadow:0 12px 32px rgba(15,23,42,0.12);border:1px solid #e2e8f0;}
+    .gate-title{text-align:center;font-size:1.3rem;font-weight:800;}
+    .gate-sub{text-align:center;font-size:0.82rem;color:var(--muted);margin:4px 0 14px;}
+    .live-status{margin-top:10px;padding:8px 10px;border-radius:8px;background:#f0fdfa;border:1px solid #99f6e4;color:var(--pri-dk);font-size:0.8rem;font-weight:700;display:none;align-items:center;gap:8px;}
+    .warn-box{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:9px 11px;border-radius:8px;font-size:0.8rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+    .overlay-modal{position:fixed;inset:0;background:rgba(15,23,42,0.68);z-index:3000;display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto;}
+    .overlay-card{background:#fff;width:100%;max-width:440px;border-radius:16px;padding:20px 18px;box-shadow:0 18px 40px rgba(0,0,0,0.28);}
+    .pay-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;text-align:center;font-size:0.82rem;}
+    .pay-box img{max-width:165px;max-height:165px;border-radius:8px;margin:8px auto;display:block;border:1px solid var(--bdr);}
+    #imgModal{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:4000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;}
+    #imgModal img{max-width:100%;max-height:80vh;border-radius:8px;}
+
+    .pw-wrap{position:relative;display:flex;align-items:center;}
+    .pw-wrap input{padding-right:42px;}
+    .pw-eye{position:absolute;right:8px;background:none;border:none;color:var(--muted);cursor:pointer;padding:6px;font-size:0.9rem;display:inline-flex;align-items:center;justify-content:center;}
+    .pw-eye:hover{color:var(--pri);}
+    .admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+    .admin-stat{border-radius:10px;padding:10px;color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(15,23,42,0.08);}
+    .admin-stat .as-num{font-size:1.25rem;font-weight:800;line-height:1.1;}
+    .admin-stat .as-lbl{font-size:0.68rem;text-transform:uppercase;opacity:0.92;margin-top:2px;}
+    .adm-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--bdr);background:#fff;}
+    .adm-table-wrap table{border:none;min-width:520px;}
+    .adm-table-wrap th{background:#f1f5f9;color:#0f172a;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.03em;border-top:none;}
+    .adm-table-wrap tr:nth-child(even) td{background:#f8fafc;}
+    .st-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;text-transform:uppercase;}
+    .st-pending{background:#fef3c7;color:#b45309;border:1px solid #fde68a;}
+    .st-approved{background:#dcfce7;color:#15803d;border:1px solid #86efac;}
+    .st-rejected{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;}
+    .pl-premium{background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd;}
+    .pl-basic{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;}
+    .btn-approve{background:#059669!important;color:#fff!important;border:none!important;}
+    .btn-reject{background:#dc2626!important;color:#fff!important;border:none!important;}
+    .btn-to-prem{background:#6d28d9!important;color:#fff!important;border:none!important;}
+    .btn-to-basic{background:#0284c7!important;color:#fff!important;border:none!important;}
+
+    .net-pill{font-size:0.65rem;padding:3px 8px;border-radius:999px;font-weight:800;border:1px solid rgba(255,255,255,0.35);background:rgba(15,23,42,0.22);color:#fff;display:inline-flex;align-items:center;gap:4px;}
+    .badge-queue{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
+
+    .ui-ico{width:1em;height:1em;display:inline-block;vertical-align:-0.14em;flex-shrink:0;}
+    .ui-spin{animation:uiSpin 1s linear infinite;}
+    @keyframes uiSpin{to{transform:rotate(360deg);}}
+  </style>
+</head>
+<body>
+  <div id="startGate" class="gate">
+    <div class="gate-card">
+      <div class="gate-title">Anaesthesiologist Logbook</div>
+      <div class="gate-sub">Clinical Anaesthesia Case Logbook</div>
+      <div class="fg">
+        <label>User ID</label>
+        <input type="text" id="loginId" placeholder="e.g., dr.nk or Admin ID">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" placeholder="Enter your password">
+          <button type="button" class="pw-eye" data-pw-toggle="loginPass" aria-label="Show or hide password"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-pur" id="btnSignIn">Sign In</button>
+      <div id="loginLiveStatus" class="live-status"><svg class="ui-ico ui-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg><span id="loginLiveText">Logging in...</span></div>
+      <div id="gateMsg" style="margin-top:8px;text-align:center;font-size:0.8rem;font-weight:700;color:#b91c1c"></div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0">
+      <button type="button" class="btn btn-sec" id="btnContinueBasic">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Continue without Login (Basic User)
+      </button>
+      <div style="text-align:center;margin-top:12px">
+        <button type="button" id="btnToggleIssue" style="background:none;border:none;color:var(--acc);font-weight:700;font-size:0.8rem;cursor:pointer;text-decoration:underline">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Having login issues? Notify Admin
+        </button>
+      </div>
+      <div id="issueBox" style="display:none;margin-top:10px;background:#f8fafc;border:1px solid var(--bdr);border-radius:10px;padding:10px">
+        <div class="fg"><label>Your User ID / Email</label><input type="text" id="issueId" placeholder="e.g., dr.nk"></div>
+        <div class="fg"><label>Message</label><input type="text" id="issueMsg" placeholder="Cannot sign in / forgot password"></div>
+        <button type="button" class="btn" id="btnSendIssue" style="padding:8px;font-size:0.82rem">Send Notification to Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="premiumOverlay" class="overlay-modal">
+    <div class="overlay-card">
+      <div class="lbl-row">
+        <h2 style="font-size:1.05rem;color:var(--acc)"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Upgrade to Premium</h2>
+        <button type="button" class="mini-btn" id="btnClosePremium">Close</button>
+      </div>
+      <div class="pay-box">
+        <div style="font-weight:800;font-size:0.95rem">Premium Access: <span id="premPriceDisplay">₹499</span></div>
+        <div style="margin-top:4px">Pay via UPI/GPay and enter your UTR below.</div>
+        <img id="premQrImg" src="" alt="UPI QR" style="display:none">
+        <div id="premPayLinkWrap" style="margin-top:6px"></div>
+      </div>
+      <div class="fg"><label>Full Name *</label><input type="text" id="regName" placeholder="e.g., Aravind"></div>
+      <div class="fg"><label>Email Address *</label><input type="email" id="regEmail" placeholder="doctor@example.com"></div>
+      <div class="fg"><label>Choose User ID *</label><input type="text" id="regLoginId" placeholder="e.g., dr.aravind"></div>
+      <div class="fg"><label>Choose Password *</label><div class="pw-wrap"><input type="password" id="regPass" placeholder="Min 4 characters"><button type="button" class="pw-eye" data-pw-toggle="regPass" aria-label="Show or hide password"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="fg"><label>Payment UTR / Ref No. *</label><input type="text" id="regUtr" placeholder="Enter GPay / UPI UTR"></div>
+      <button type="button" class="btn btn-pur" id="btnSendPremium">Send Premium Request to Admin</button>
+      <div id="premLiveStatus" class="live-status"><svg class="ui-ico ui-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg><span id="premLiveText">Sending request to admin...</span></div>
+      <div id="premMsg" style="margin-top:8px;font-size:0.8rem;font-weight:700;text-align:center"></div>
+    </div>
+  </div>
+
+  <div id="imgModal">
+    <img id="imgModalSrc" src="">
+    <div style="margin-top:12px;display:flex;gap:10px">
+      <a id="imgModalDrive" href="#" target="_blank" class="mini-btn" style="padding:8px 14px;background:#0284c7;color:#fff;border:none"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Open in Cloud</a>
+      <button type="button" class="mini-btn" id="btnCloseImgModal" style="padding:8px 14px;background:#ef4444;color:#fff;border:none">Close</button>
+    </div>
+  </div>
+
+  <header>
+    <h1><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L13 3"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg> Logbook</h1>
+    <div class="hdr-right">
+      <span id="netBadge" class="net-pill"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg> Online</span>
+      <span id="planBadge" class="pill-badge">BASIC</span>
+      <button type="button" class="pill-badge" id="btnGoPremiumHdr">Get Premium</button>
+      <button type="button" class="pill-badge" id="hdrActionBtn">Sign In</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="appLiveBanner" class="live-status" style="margin-bottom:10px"><svg class="ui-ico ui-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg><span id="appLiveText">Syncing...</span></div>
+
+    <div id="tabLogger">
+      <div id="basicLimitBanner" class="warn-box" style="display:none">
+        <span id="basicLimitText">Basic mode (local): 0/30 cases. CSV export enabled; uploads off.</span>
+        <button type="button" class="mini-btn" id="btnUpgradeBanner" style="background:var(--acc);color:#fff;border:none">Upgrade to Premium</button>
+      </div>
+      <div class="card">
+        <div id="formTitle" style="display:none;font-size:0.95rem;font-weight:700;color:var(--pri);margin-bottom:8px;"></div>
+        <input type="hidden" id="editId">
+        <div class="fg"><label>Date</label><input type="date" id="cDate"></div>
+        <div class="fg">
+          <div class="lbl-row"><label style="margin:0">Hospital Name</label><button type="button" class="mini-btn" data-custom="hosp">+ Add Custom</button></div>
+          <input type="text" id="cHosp" list="hospList" placeholder="Enter hospital name...">
+        </div>
+        <div class="row">
+          <div class="fg" style="flex:1.35"><label>Patient ID</label><input type="text" id="cPatId" placeholder="IP / UHID"></div>
+          <div class="fg" style="flex:0.75"><label>Age</label><input type="number" id="cAge" placeholder="Yrs"></div>
+          <div class="fg" style="flex:1"><label>Sex</label><select id="cSex"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        </div>
+        <div class="row">
+          <div class="fg col"><label>Elective / Emergency</label><select id="cPrio"><option>Elective</option><option>Emergency</option></select></div>
+          <div class="fg col"><label>Supervision</label><select id="cSup"><option>No Supervision</option><option>Direct Supervision</option><option>Indirect Supervision</option></select></div>
+        </div>
+        <div class="fg">
+          <div class="lbl-row"><label style="margin:0">Specialty / Department</label><button type="button" class="mini-btn" data-custom="spec">+ Add Custom</button></div>
+          <input type="text" id="cSpec" list="deptList" placeholder="Type or pick department...">
+        </div>
+        <div class="fg">
+          <div class="lbl-row"><label style="margin:0">Diagnosis</label><button type="button" class="mini-btn" data-custom="diag">+ Add Custom</button></div>
+          <input type="text" id="cDiag" list="diagList" placeholder="Start typing diagnosis...">
+        </div>
+        <div class="fg">
+          <div class="lbl-row"><label style="margin:0">Surgical Procedure (HMIS)</label><button type="button" class="mini-btn" data-custom="proc">+ Add Custom</button></div>
+          <input type="text" id="cProc" autocomplete="off" placeholder="Start typing surgery name...">
+          <div id="procDropdown" class="suggest-dd"></div>
+        </div>
+        <div class="fg"><label>Comorbidities</label><div class="pill-group" id="comorbidPills"></div><input type="text" id="cComOther" placeholder="Other comorbidities..." style="margin-top:6px"></div>
+        <div class="fg"><label>ASA Physical Status</label><div class="pill-group" id="asaPills"></div></div>
+        <div class="fg">
+          <div class="lbl-row"><label style="margin:0">Anaesthesia Technique (HMIS)</label><button type="button" class="mini-btn" data-custom="tech">+ Add Custom</button></div>
+          <input type="text" id="cTech" list="techList" placeholder="Start typing technique...">
+        </div>
+        <div id="airwayBox" class="cond-box">
+          <label style="color:var(--pri)">Airway Management (GA / ETT / LMA)</label>
+          <div class="row" style="margin-top:6px">
+            <div class="fg col"><label>Pre-op MMS</label><select id="cMMS"><option>1</option><option>2</option><option>3</option><option>4</option><option>0</option><option>Not Assessed</option></select></div>
+            <div class="fg col"><label>Cormack-Lehane</label><select id="cCL"><option>1</option><option>2</option><option>2a</option><option>2b</option><option>3a</option><option>3b</option><option>4</option></select></div>
+          </div>
+          <input type="text" id="cAirNotes" placeholder="Tube size, blade, intubation notes...">
+        </div>
+        <div class="fg"><label>Analgesia</label><div class="pill-group" id="analgPills"></div><input type="text" id="cAnalgOther" placeholder="Other analgesia / blocks..." style="margin-top:6px"></div>
+        <div class="fg"><label>Difficult Airway / Special Notes</label><input type="text" id="cDiff" placeholder="e.g. C-MAC, Bougie, Arterial line (or Nil)"></div>
+        <div class="fg"><label>Complications</label><div class="pill-group" id="compPills"></div><input type="text" id="cCompOther" placeholder="Other complications..." style="margin-top:6px"></div>
+        <div class="card" style="background:#f8fafc;border:1px solid #94a3b8">
+          <div style="font-size:0.84rem;font-weight:800;color:var(--pri-dk);margin-bottom:8px"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15h20"/><path d="M4 15V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8"/><path d="M4 15v5"/><path d="M20 15v5"/></svg> Post-op Details</div>
+          <div class="fg"><label>Post-op Plan</label><div class="pill-group" id="postOpPlanPills"></div><input type="text" id="cPostOpPlanOther" placeholder="Other post-op plan..." style="margin-top:6px"></div>
+          <div class="fg"><label>Immediate Post-op Pain Score (NRS 0–10)</label><div class="pill-group" id="painScorePills"></div></div>
+        </div>
+        <div id="uploadSection" class="fg" style="background:#f0fdfa;padding:10px;border-radius:8px;border:1px dashed var(--pri)">
+          <label>Attach OT Record Sheet (Premium / Admin · Auto-Compressed)</label>
+          <input type="file" id="cFiles" accept="image/*,application/pdf" multiple>
+          <div id="fileInfo" style="font-size:0.75rem;color:#059669;margin-top:4px;font-weight:700"></div>
+          <div id="currFiles" style="margin-top:4px"></div>
+        </div>
+        <button type="button" class="btn" id="saveBtn"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg> Save Case</button>
+        <button type="button" class="btn btn-sec" id="cancelBtn" style="margin-top:8px;display:none">Cancel Edit</button>
+      </div>
+    </div>
+
+    <div id="tabLedger" style="display:none">
+      <div class="lbl-row" style="margin-bottom:8px">
+        <h2 style="font-size:1.05rem">My Logbook Records</h2>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" class="mini-btn" style="background:#00897b;color:#fff;border:none" id="btnPullDrive"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Pull Cloud</button>
+          <button type="button" class="mini-btn" style="background:#0284c7;color:#fff;border:none" id="btnPushDrive"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 16 12 10"/><polyline points="9 13 12 10 15 13"/></svg> Sync Cloud</button>
+          <button type="button" class="mini-btn" style="background:#0f172a;color:#fff;border:none" id="btnExportCsv"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> CSV</button>
+        </div>
+      </div>
+      <input type="search" id="ledgerSearch" placeholder="Search procedure, diagnosis, patient ID..." style="margin-bottom:10px">
+      <div id="ledgerList"></div>
+    </div>
+
+    <div id="tabSummary" style="display:none">
+      <div class="stat-grid-4">
+        <div class="stat-box" style="border-top:3px solid var(--pri)"><div class="stat-num" id="sumTotal">0</div><div class="stat-lbl">Total Cases</div></div>
+        <div class="stat-box" style="border-top:3px solid #0284c7"><div class="stat-num" id="sumElective">0</div><div class="stat-lbl">Elective</div></div>
+        <div class="stat-box" style="border-top:3px solid #ef4444"><div class="stat-num" id="sumEmergency">0</div><div class="stat-lbl">Emergency</div></div>
+        <div class="stat-box" style="border-top:3px solid #059669"><div class="stat-num" id="sumNoSup">0</div><div class="stat-lbl">No Supervision</div></div>
+      </div>
+      <div class="card">
+        <label>Distribution Charts</label>
+        <div class="chart-container">
+          <div style="text-align:center"><div style="font-size:0.75rem;font-weight:700">Priority</div><div class="donut-wrap"><svg id="donutUrgency" width="126" height="126" viewBox="0 0 42 42"></svg><div class="donut-center"><div class="dc-num" id="donutUrgTotal">0</div><div class="dc-lbl">Cases</div></div></div><div id="legendUrgency"></div></div>
+          <div style="text-align:center"><div style="font-size:0.75rem;font-weight:700">Supervision</div><div class="donut-wrap"><svg id="donutSupervision" width="126" height="126" viewBox="0 0 42 42"></svg><div class="donut-center"><div class="dc-num" id="donutSupTotal">0</div><div class="dc-lbl">Cases</div></div></div><div id="legendSupervision"></div></div>
+        </div>
+      </div>
+      <div class="card"><label>Specialty Distribution</label><div id="sumSpecList" style="margin-top:8px"></div></div>
+      <div class="card"><label>Anaesthesia Techniques</label><div id="sumTechList" style="margin-top:8px"></div></div>
+      <div class="card"><label>ASA Status</label><div id="sumAsaList" style="margin-top:8px"></div></div>
+      <div class="card"><label>Hospital Distribution</label><div id="sumHospList" style="margin-top:8px"></div></div>
+    </div>
+
+    <div id="tabAdmin" style="display:none">
+      <div class="card">
+        <div class="lbl-row"><h2 style="font-size:1rem">Premium Pricing &amp; UPI Settings</h2><button type="button" class="mini-btn" id="btnRefreshAdmin">Refresh</button></div>
+        <div class="row">
+          <div class="fg col"><label>Price (₹)</label><input type="text" id="cfgPrice" placeholder="499"></div>
+          <div class="fg col"><label>UPI ID</label><input type="text" id="cfgUpiId" placeholder="name@okaxis"></div>
+        </div>
+        <div class="row">
+          <div class="fg col"><label>Payment Link</label><input type="url" id="cfgUpiLink" placeholder="https://..."></div>
+          <div class="fg col"><label>QR Image URL</label><input type="url" id="cfgQrUrl" placeholder="https://..."></div>
+        </div>
+        <div class="fg"><label>Admin Note</label><input type="text" id="cfgNote" placeholder="Optional note"></div>
+        <button type="button" class="btn" id="btnSaveConfig">Save Pricing &amp; Payment Settings</button>
+        <div id="cfgMsg" style="margin-top:6px;font-size:0.8rem;color:#059669;font-weight:700"></div>
+      </div>
+      <div class="card" style="background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)">
+        <div class="admin-stats">
+          <div class="admin-stat" style="background:linear-gradient(135deg,#00897b,#00695c)">
+            <div class="as-num" id="admTotalUsers">0</div>
+            <div class="as-lbl">Total Users</div>
+          </div>
+          <div class="admin-stat" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
+            <div class="as-num" id="admPremUsers">0</div>
+            <div class="as-lbl">Premium</div>
+          </div>
+          <div class="admin-stat" style="background:linear-gradient(135deg,#d97706,#b45309)">
+            <div class="as-num" id="admPendingPay">0</div>
+            <div class="as-lbl">Pending UTR</div>
+          </div>
+        </div>
+        <h3 style="font-size:0.9rem;margin-bottom:6px;color:#0f172a"><i class="fa-solid fa-receipt" style="color:#d97706"></i> Pending UTR Approvals</h3><div id="adminPayments"></div>
+        <h3 style="font-size:0.9rem;margin:14px 0 6px;color:#0f172a"><i class="fa-solid fa-users" style="color:#6d28d9"></i> Users</h3><div id="adminUsers"></div>
+        <h3 style="font-size:0.9rem;margin:14px 0 6px;color:#0f172a"><i class="ui-ico" style="color:#dc2626"></i> Login Issues</h3><div id="adminIssues"></div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="hospList"><option value="Government Medical College Hospital, Nilgiris"><option value="Government Headquarters Hospital"></datalist>
+  <datalist id="deptList"></datalist>
+  <datalist id="diagList"><option value="Acute Appendicitis"><option value="Cholelithiasis"><option value="Term Gestation / Previous LSCS"><option value="Fracture Neck of Femur"></datalist>
+  <datalist id="techList"></datalist>
+
+  <nav class="b-nav">
+    <button type="button" class="nav-btn active" id="nav0" data-tab="tabLogger"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg><span>Log</span></button>
+    <button type="button" class="nav-btn" id="nav1" data-tab="tabLedger"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Ledger</span></button>
+    <button type="button" class="nav-btn" id="nav2" data-tab="tabSummary"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>Summary</span></button>
+    <button type="button" class="nav-btn" id="nav3" data-tab="tabAdmin" style="display:none"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Users</span></button>
+  </nav>
+
+  <script>
+    const BACKEND_CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycby9UoYvNQnuv3V4V98_LodG8SnkOOtEqZrWzeGJudzOBFSw_G56NGfYWRu_MrWyagJWfA/exec" };
+    const BASIC_LIMIT = 30;
+    const cleanText = s => String(s || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
+    const MASTER_DATA = {"departments":["Anaesthesiology And Critical Care","Burns and Plastic Surgery","Cardio Thoracic And Vascular Surgery","Communication & Educational Technology","Dentistry","General / Unmapped","General Surgery","Neuro- Surgery","Nursing Management","Obst. & Gynaecology","Ophthalmology","Orthopaedics","Otorhinolaryngology (ENT)","Pediatric Surgery","Pediatrics","Physical Medicine & Rehabilitation","Physiology","Psychology","Pulmonary Medicine","Radiation Oncology","Surgical Gastroenterology","Trauma and Emergency (General Surgery)","Trauma and Emergency (Orthopaedics)","Urology"],"anaesthesia_types":[{"description":"General Anesthesia with Endotracheal Intubation (GA - ETT) - Controlled Ventilation"},{"description":"General Anesthesia with Endotracheal Intubation (GA - ETT) - Spontaneous Ventilation"},{"description":"General Anesthesia with Endotracheal Intubation (GA - ETT) - Assisted Ventilation(ACMV,PSV,ASV)"},{"description":"General Anesthesia with Rapid Sequence Induction & Intubation (RSII)"},{"description":"General Anesthesia with Nasotracheal Intubation"},{"description":"General Anesthesia with Double-Lumen Tube (DLT) / One-Lung Ventilation (OLV)"},{"description":"General Anesthesia with Reinforced / Flexometallic ETT"},{"description":"General Anesthesia with Microlaryngeal Tube (MLT) / Laser-Resistant ETT"},{"description":"General Anesthesia with Awake Fiberoptic Intubation (AFOI)"},{"description":"General Anesthesia with LMA - Controlled Ventilation"},{"description":"General Anesthesia with LMA - Spontaneous Ventilation"},{"description":"General Anesthesia with LMA - Assisted Ventilation (PSV)"},{"description":"General Anesthesia with Face Mask - Spontaneous Ventilation"},{"description":"General Anesthesia with Face Mask - Assisted / Controlled Ventilation"},{"description":"Total Intravenous Anesthesia (TIVA) - Controlled Ventilation"},{"description":"Total Intravenous Anesthesia (TIVA) - Spontaneous Ventilation"},{"description":"Dissociative Anesthesia (Ketamine-based GA)"},{"description":"General Anesthesia with Jet Ventilation (HFJV)"},{"description":"General Anesthesia with Apneic Oxygenation / THRIVE"},{"description":"General Anesthesia with Cardiopulmonary Bypass (CPB)"},{"description":"Spinal Anesthesia (Subarachnoid Block - SAB)"},{"description":"Epidural Anesthesia - Lumbar"},{"description":"Epidural Anesthesia - Thoracic"},{"description":"Epidural Anesthesia - Cervical"},{"description":"Combined Spinal-Epidural Anesthesia (CSE)"},{"description":"Caudal Epidural Block"},{"description":"Continuous Spinal Anesthesia (CSA)"},{"description":"Saddle Block (Low Spinal Anesthesia)"},{"description":"Unilateral Spinal Anesthesia"},{"description":"Brachial Plexus Block - Interscalene Approach"},{"description":"Brachial Plexus Block - Superior Trunk Block"},{"description":"Brachial Plexus Block - Supraclavicular Approach"},{"description":"Brachial Plexus Block - Infraclavicular Approach"},{"description":"Brachial Plexus Block - Axillary Approach"},{"description":"Costoclavicular Brachial Plexus Block"},{"description":"Suprascapular Nerve Block (SSNB)"},{"description":"Axillary Nerve Block (Circumflex Nerve)"},{"description":"Forearm / Wrist Peripheral Nerve Blocks (Median, Ulnar, Radial)"},{"description":"Intravenous Regional Anesthesia (IVRA / Bier Block)"},{"description":"Lumbar Plexus Block (Psoas Compartment Block)"},{"description":"Femoral Nerve Block (FNB)"},{"description":"Fascia Iliaca Compartment Block (FICB) - Suprainguinal / Infrainguinal"},{"description":"PENG Block (Pericapsular Nerve Group Block)"},{"description":"Adductor Canal Block (ACB / Saphenous Nerve Block)"},{"description":"Lateral Femoral Cutaneous Nerve (LFCN) Block"},{"description":"Obturator Nerve Block"},{"description":"Sciatic Nerve Block - Proximal (Transgluteal / Subgluteal / Anterior)"},{"description":"Sciatic Nerve Block - Popliteal Approach"},{"description":"iPACK Block (Infiltration between Popliteal Artery & Capsule of Knee)"},{"description":"Ankle Block (5-Nerve Block)"},{"description":"Transversus Abdominis Plane (TAP) Block"},{"description":"Quadratus Lumborum (QL) Block (QL1, QL2, QL3 / Transmuscular)"},{"description":"Rectus Sheath Block (RSB)"},{"description":"Ilioinguinal & Iliohypogastric (II/IH) Nerve Block"},{"description":"Erector Spinae Plane (ESP) Block"},{"description":"Thoracic Paravertebral Block (TPVB)"},{"description":"PECS I & PECS II Blocks (Pectoral Nerve Blocks)"},{"description":"Serratus Anterior Plane (SAP) Block"},{"description":"Intercostal Nerve Block"},{"description":"Pudendal Nerve Block"},{"description":"Penile Nerve Block (Dorsal Penile Nerve Block)"},{"description":"Superficial Cervical Plexus Block"},{"description":"Deep Cervical Plexus Block"},{"description":"Scalp Block (6-Nerve Block)"},{"description":"Maxillary & Mandibular Nerve Blocks (Trigeminal V2/V3)"},{"description":"Peribulbar Block"},{"description":"Retrobulbar Block"},{"description":"Sub-Tenon's Block"},{"description":"General Anesthesia + Thoracic/Lumbar Epidural"},{"description":"General Anesthesia + Spinal Anesthesia (SAB)"},{"description":"General Anesthesia + Caudal Block"},{"description":"General Anesthesia + Peripheral Nerve Block (GA + PNB)"},{"description":"General Anesthesia + Fascial Plane Block (GA + TAP/ESP/PECS)"},{"description":"Spinal Anesthesia + Peripheral Nerve / Plane Block"},{"description":"Local Infiltration Anesthesia (Surgeon/Anesthetist Administered)"},{"description":"Tumescent Local Anesthesia"},{"description":"Digital Nerve Block (Ring Block)"},{"description":"Topical / Surface Anesthesia"},{"description":"Monitored Anesthesia Care (MAC) with Local Anesthesia"},{"description":"Monitored Anesthesia Care (MAC) without Local Anesthesia"},{"description":"Minimal Sedation (Anxiolysis)"},{"description":"Moderate Sedation / Conscious Sedation"},{"description":"Deep Sedation / Analgesia"},{"description":"Labor Epidural Analgesia (Walking Epidural)"},{"description":"Remifentanil PCA for Labor Analgesia"},{"description":"Post-Operative Continuous Regional Catheter Management"},{"description":"Therapeutic Nerve Block / Epidural Steroid Injection (ESI)"},{"description":"Non-Operating Room Anesthesia (NORA) - Radiology / Cath Lab / Endoscopy"},{"description":"Anesthesia Standby (No Drugs Administered)"},{"description":"Regional Anesthesia Converted to General Anesthesia (Failed/Incomplete Block)"},{"description":"Emergency Airway Management / Code Blue Intubation"},{"description":"General Anesthesia with Inhalational Induction (Sevoflurane Mask Induction)"},{"description":"General Anesthesia with Supraglottic Airway Device (i-gel / ProSeal LMA) - Controlled Ventilation"},{"description":"General Anesthesia with Supraglottic Airway Device (i-gel / ProSeal LMA) - Spontaneous Ventilation"},{"description":"General Anesthesia with Video Laryngoscopy (VL) / Bougie-Assisted Intubation"},{"description":"Total Intravenous Anesthesia (TIVA) with Target-Controlled Infusion (TCI)"},{"description":"Spinal Anesthesia with Intrathecal Opioid (Morphine / Fentanyl)"},{"description":"Intercostobrachial Nerve (ICBN) Block"},{"description":"Perineural / Fascial Plane Catheter Insertion (Continuous Regional Analgesia)"},{"description":"Stellate Ganglion Block"},{"description":"Celiac Plexus / Superior Hypogastric Plexus Block"},{"description":"Facet Joint / Medial Branch Block (Cervical / Lumbar / Thoracic)"},{"description":"Procedural Sedation for Electroconvulsive Therapy (ECT)"},{"description":"Procedural Sedation for MRI / CT (Pediatric / Uncooperative Adult)"},{"description":"Procedural Sedation for Closed Reduction / Dislocation / Cardioversion"}],"operations":[{"name":"Ventriculoperitoneal Shunt","department":"Anaesthesiology And Critical Care"},{"name":"Debridement","department":"Burns and Plastic Surgery"},{"name":"Pedicled Flap","department":"Burns and Plastic Surgery"},{"name":"Free Flap","department":"Burns and Plastic Surgery"},{"name":"Skin Grafting Large","department":"Burns and Plastic Surgery"},{"name":"Skin Grafting Small","department":"Burns and Plastic Surgery"},{"name":"Nerve Repair","department":"Burns and Plastic Surgery"},{"name":"Syndactyly","department":"Burns and Plastic Surgery"},{"name":"On Pump Coronary Bypass Surgery","department":"General / Unmapped"},{"name":"Aortic Valve Repair","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Aortic Valve Replacement - Homograft","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Aortic Valve Replacement - Mechanical Prosthesis","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Aortic Valve Replacement - Stented Bioprosthesis","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Aortic Valve Replacement - Stentless Valve","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Bronchoscopy - Flexible","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Bronchoscopy-Rigid","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Cardiac Tumours - Myxoma","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Closure Of Thoracotomy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"CVP/Swan Ganz Insertion","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Decortication","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Distal Coronary Anastomosis","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Double Valve Procedure","department":"Cardio Thoracic And Vascular Surgery"},{"name":"IABP Insertion","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Lobectomy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Lung Volume Reduction Surgery","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Median Sternotomy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Mediastinal Tumour","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Mediastinoscopy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Miscellaneous Major Procedures","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Mitral Valve Repair","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Mitral Valve Replacement -Bioprosthesis","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Mitral Valve Replacement -Mechanical Prosthesis","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Oesophageal Resection","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Oesophagoscopy -Flexible","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Oesophagoscopy-Rigid","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Oesophagoscopy-Therapeutic (stent Placement, Laser Therapy, Etc.)","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Off Pump Coronary Bypass","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Other Oesophageal Procedures","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Other Peripheral Vascular Repair With Interposition Grafting","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Other Thoracic Major, I.e. Pleurectomy Or Chest Wall","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Other Thoracic Minor","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Other VATS","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Pericardectomy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Pericardial Drainage","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Pericardial Window (open)","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Pneumonectomy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Re-Do Coronary Byspass Surgery","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Re-do Sternotomy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Re-op For Bleeding (intra-thoracic)","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Saphenous Vein Harvest","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Sternal Closure","department":"Cardio Thoracic And Vascular Surgery"},{"name":"Thoracotomy +/- Lung Biopsy","department":"Cardio Thoracic And Vascular Surgery"},{"name":"PDA Ligation","department":"Cardio Thoracic And Vascular Surgery"},{"name":"AV Fistula Closure","department":"Communication & Educational Technology"},{"name":"Abscess Incision Under GA","department":"Dentistry"},{"name":"Excision Of Fibrous Bands And Reconstruction Of Defect With Local Flap For OSMF","department":"Dentistry"},{"name":"Benign Tumor Excision","department":"Dentistry"},{"name":"Excision Of White/red Mucosal Lesions And Coverage With Skin Graft","department":"Dentistry"},{"name":"Segmental Resection (Implant Cost Not Included)","department":"Dentistry"},{"name":"Maxillectomy","department":"Dentistry"},{"name":"Hemimandibulectomy","department":"Dentistry"},{"name":"Reconstruction With Bony Graft(Implant Cost Not Included)","department":"Dentistry"},{"name":"Caldwell Luc Procedure/ Closure Of Oro Antral Fistula","department":"Dentistry"},{"name":"Arch Bar Placement/closed Reduction","department":"Dentistry"},{"name":"Open Reduction And Internal Fixation For Mandibular Fracture(Implant Cost Not Included)","department":"Dentistry"},{"name":"Open Reduction And Internal Fixation For Lefort Fractures(Implant Cost Not Included)","department":"Dentistry"},{"name":"Closed Reduction For Zygomatic Fractures","department":"Dentistry"},{"name":"Removal Of Implants","department":"Dentistry"},{"name":"Peripheral Neurectomy","department":"Dentistry"},{"name":"Sequestrectomy","department":"Dentistry"},{"name":"Biopsy","department":"Dentistry"},{"name":"Fracture Jaws Open Reduction","department":"Dentistry"},{"name":"Gingivectomy/Flap Surgery Full Mouthwithout Bone Graft","department":"General / Unmapped"},{"name":"Cystectomy -","department":"Dentistry"},{"name":"Fistula Closure/ Fistulectomy","department":"Dentistry"},{"name":"Superficial Parortidectomy","department":"General Surgery"},{"name":"Commando Operation ( Combined Mandibulectomy And Neck Dissection )","department":"General Surgery"},{"name":"Submandibular Gland Excision","department":"General Surgery"},{"name":"Thyroglossal Cyst/sinus Excision(Sistrunk Operation)","department":"General Surgery"},{"name":"Parathyroidectomy","department":"General Surgery"},{"name":"Hemithyroidectomy","department":"General Surgery"},{"name":"Completion Thyroidectomy","department":"General Surgery"},{"name":"Total/NearTotal Thyroidectomy","department":"General Surgery"},{"name":"Tracheostomy","department":"General Surgery"},{"name":"Microdochectomy","department":"General Surgery"},{"name":"Simple Mastectomy","department":"General Surgery"},{"name":"Reduction Mammoplasty","department":"General Surgery"},{"name":"Sentinel Lymph Node Biopsy","department":"General Surgery"},{"name":"Breast Conserving Surgery","department":"General Surgery"},{"name":"Modified Radical Mastectomy","department":"General Surgery"},{"name":"Modified Radical Mastectomy With Breast Reconstruction","department":"General Surgery"},{"name":"Thoracotomy For General Surgery Procedure","department":"General Surgery"},{"name":"Clamshell Thoracotomy","department":"General Surgery"},{"name":"Emergency Thoracotomy For Trauma","department":"General Surgery"},{"name":"Thoracoscopic Decortication","department":"General Surgery"},{"name":"Thoracoscopic Excision Of Bronchogenic Cyst","department":"General Surgery"},{"name":"Excision Of Bronchogenic Cyst","department":"General Surgery"},{"name":"Thymectomy","department":"General Surgery"},{"name":"Thorocoscopic Thymectomy","department":"General Surgery"},{"name":"Cervical Mediastinoscopy","department":"General Surgery"},{"name":"Cervical Rib Excision","department":"General Surgery"},{"name":"Intercostal Drainage Tube Insertion","department":"General Surgery"},{"name":"Chest Tube Insertion And Pleurodesis","department":"General Surgery"},{"name":"Chest Wall Tumor Excision And Reconstruction","department":"General Surgery"},{"name":"Lobectomy With Mediastinal Lymph Node Dissection","department":"General Surgery"},{"name":"Tracheal Tumor Excision","department":"General Surgery"},{"name":"Tracheal Stenosis- Resection With Anastomosis","department":"General Surgery"},{"name":"Thoracoscopic Lobectomy","department":"General Surgery"},{"name":"Thoracoscopic Lung Nodule Excision","department":"General Surgery"},{"name":"Thoracoscopic Mediastinal Lymph Node Biopsy","department":"General Surgery"},{"name":"Thoracoscopic Mediastinal Tumor Excision","department":"General Surgery"},{"name":"Thoracoscopic Pneumonectomy","department":"General Surgery"},{"name":"Thoracoscopic Segmental Resection Of Lung","department":"General Surgery"},{"name":"Thoracoscopic Lung Bullectomy","department":"General Surgery"},{"name":"Pneumonectomy With Mediastinal Lymph Node Dissection","department":"General Surgery"},{"name":"Segmental Resection Of Bronchial Tumor","department":"General Surgery"},{"name":"Sleeve Lobectomy","department":"General Surgery"},{"name":"Tracheo Esophageal Fistula Repair","department":"General Surgery"},{"name":"Thoracoscopic Tracheo Esophageal Fistula Repair","department":"General Surgery"},{"name":"Lung Biopsy Under General Anesthesia","department":"General Surgery"},{"name":"Thoracoscopic Lung Biopsy","department":"General Surgery"},{"name":"Thoracoscopic Resection Of Cervical Rib For Thoracic Outlet Syndrome","department":"General Surgery"},{"name":"Posterior Mediastinal Tumor Excision","department":"General Surgery"},{"name":"Thoracoscopic Posterior Mediastinal Tumor Excision","department":"General Surgery"},{"name":"Chest Wall Tumor Excision Without Reconstruction","department":"General Surgery"},{"name":"Excision Of Anterior /Middle Mediastinal Tumor","department":"General Surgery"},{"name":"Thorascopic Pleural Biopsy Under LA","department":"General Surgery"},{"name":"Thorascopic Pleural Biopsy Under GA","department":"General Surgery"},{"name":"Diagnostic Thoracoscopy With Or Without Biopsy","department":"General Surgery"},{"name":"Thoracoscopic Cervical Sympathectomy (Unilateral)","department":"General Surgery"},{"name":"Thoracoscopic Cervical Sympathectomy ( Bilateral)","department":"General Surgery"},{"name":"Lumbar Sympathectomy","department":"General Surgery"},{"name":"Thoracoscopic Ligation Of Thoracic Duct For Chylothorax","department":"General Surgery"},{"name":"Thoracoscopic Pleurodesis","department":"General Surgery"},{"name":"Laparoscopic / Thoracoscopic Assisted Oesophagectomy","department":"General Surgery"},{"name":"Oesophagectomy Transhiatal","department":"General Surgery"},{"name":"Transthoracic Oesophagectomy (Ivor Lewis Operation)","department":"General Surgery"},{"name":"Enucleation Of Leiomyoma Of Oesophagus","department":"General Surgery"},{"name":"Thoracoscopic Enucleation Of Leiomyoma Of Oesophagus","department":"General Surgery"},{"name":"Diagnostic Laparoscopy","department":"General Surgery"},{"name":"Laparoscopic Fundoplication","department":"General Surgery"},{"name":"Esophageal Perforation Repair","department":"General Surgery"},{"name":"Open Diaphragmatic Hernia Repair","department":"General Surgery"},{"name":"Laparoscopic Diaphragmatic Hernia Repair","department":"General Surgery"},{"name":"Hiatus Hernia Repair","department":"General Surgery"},{"name":"Laparoscopic Hiatus Hernia Repair","department":"General Surgery"},{"name":"Partial/Total Gastrectomy","department":"General Surgery"},{"name":"Pyloroplasty","department":"General Surgery"},{"name":"Highly Selective Vagotomy With Or Without Gastrojejunostomy","department":"General Surgery"},{"name":"Laparoscopic Sleeve Gastrectomy","department":"General Surgery"},{"name":"Laparoscopic Roux-en-Y Gastric Bypass","department":"General Surgery"},{"name":"Abdominoplasty","department":"General Surgery"},{"name":"Laparoscopic Mini Gastric Bypass","department":"General Surgery"},{"name":"Cholecystectomy Laparoscopic/Open","department":"General Surgery"},{"name":"Cholecystectomy","department":"General Surgery"},{"name":"Cholecystectomy With CBD Exploration Laparoscopic /Open","department":"General Surgery"},{"name":"Cholecystectomy With CBD Exploration","department":"General Surgery"},{"name":"CBD Exploration","department":"General Surgery"},{"name":"Cholecystojejunostomy","department":"General Surgery"},{"name":"Cholecystostomy","department":"General Surgery"},{"name":"Cholecystectomy With Choledochoduodenostomy","department":"General Surgery"},{"name":"Choledochal Cyst Excision","department":"General Surgery"},{"name":"Hepaticojejunostomy","department":"General Surgery"},{"name":"Hepatic Resection (Lobectomy/ Hepatectomy)","department":"General Surgery"},{"name":"Enucleation Of Pancreatic Tumor","department":"General Surgery"},{"name":"Laparoscopic Whipple's Procedure (Pancreaticoduodenectomy)","department":"General Surgery"},{"name":"Triple Bypass For Hepatopancreaticbiliary Tumors","department":"General Surgery"},{"name":"Lateral Pancreaticojejunostomy","department":"General Surgery"},{"name":"Distal Pancreatectomy","department":"General Surgery"},{"name":"Total Pancreatectomy","department":"General Surgery"},{"name":"Pancreatic Necrosectomy","department":"General Surgery"},{"name":"Laparoscopic Cystogastrostomy","department":"General Surgery"},{"name":"Cystogastrostomy","department":"General Surgery"},{"name":"Laparoscopic Cystojejunostomy","department":"General Surgery"},{"name":"Cystojejunostomy","department":"General Surgery"},{"name":"Exploratory Laparotomy","department":"General Surgery"},{"name":"Exploratory Laparotomy With Gastrojejunostomy","department":"General Surgery"},{"name":"Small Bowel Resection And Anastomosis","department":"General Surgery"},{"name":"Repair Of Burst Abdomen / Laparostomy","department":"General Surgery"},{"name":"Open Hemicolectomy","department":"General Surgery"},{"name":"Laparoscopic Hemicolectomy","department":"General Surgery"},{"name":"Radical Cholecystectomy","department":"General Surgery"},{"name":"Radical Cholecystectomy + CBD Excision + Hepaticojejunostomy","department":"General Surgery"},{"name":"Total Proctocolectomy","department":"General Surgery"},{"name":"Ileostomy/Colostomy Closure","department":"General Surgery"},{"name":"Open Appendicectomy","department":"General Surgery"},{"name":"Laparoscopic Appendicectomy","department":"General Surgery"},{"name":"Mesenteric Cyst Exicsion","department":"General Surgery"},{"name":"Low Anterior Resection/ (LAR)Anterior Resection (AR)","department":"General Surgery"},{"name":"Laparoscopic Low Anterior Resection/ (LAR)Anterior Resection (AR)","department":"General Surgery"},{"name":"Abdomino-Perineal Resection (APR)","department":"General Surgery"},{"name":"Rectal Prolapse Repair","department":"General Surgery"},{"name":"Rectal Polyp Exicision","department":"General Surgery"},{"name":"Hepatic Hydatid Cyst Resection","department":"General Surgery"},{"name":"Laparoscopic Hepatic Hydatid Cyst Excision","department":"General Surgery"},{"name":"Open Splenectomy","department":"General Surgery"},{"name":"Laparoscopic Splenectomy","department":"General Surgery"},{"name":"Retroperitoneal Tumor Resection","department":"General Surgery"},{"name":"RPLND (Retroperitoneal Lymph Node Dissection)","department":"General Surgery"},{"name":"Inguinal Hernioplasty (Unilateral)","department":"General Surgery"},{"name":"Inguinal Hernioplasty (Bilateral)","department":"General Surgery"},{"name":"Femoral Hernioplasty","department":"General Surgery"},{"name":"Rare (Spigelian / Obturator /Lumbar/ Sciatic ) Hernioplasty","department":"General Surgery"},{"name":"Laparoscopic (TAPP/TEP) Hernioplasty (Unilateral)","department":"General Surgery"},{"name":"Laparoscopic (TAPP/TEP) Hernioplasty (Bilateral)","department":"General Surgery"},{"name":"Incisional Hernia Repair","department":"General Surgery"},{"name":"Laparoscopic Incisional Hernia Repair","department":"General Surgery"},{"name":"Epigastric/ Umbilical Hernia Repair","department":"General Surgery"},{"name":"Laparascopic Epigastric/ Umbilical Hernia Repair","department":"General Surgery"},{"name":"Feeding Jejunostomy/Gastrostomy","department":"General Surgery"},{"name":"Video Assisted Anal Fistula Treatment (VAAFT)","department":"General Surgery"},{"name":"Pilonidal Sinus Excision","department":"General Surgery"},{"name":"Exploration Of Sinus Under GA","department":"General Surgery"},{"name":"Lateral Internal Sphincterotomy","department":"General Surgery"},{"name":"Open Hemorrhoidectomy","department":"General Surgery"},{"name":"Stapled Hemorrhoidectomy","department":"General Surgery"},{"name":"Sclerotherapy For Hemorrhoids","department":"General Surgery"},{"name":"Excision Of Anal Polyp","department":"General Surgery"},{"name":"Orchiopexy","department":"General Surgery"},{"name":"Laparoscopic Orchiopexy","department":"General Surgery"},{"name":"Circumcision / Meatoplasty /Meatotomy","department":"General Surgery"},{"name":"Hydrocele Repair","department":"General Surgery"},{"name":"Orchiectomy","department":"General Surgery"},{"name":"Laparoscopic Orchiectomy","department":"General Surgery"},{"name":"Testicular Biopsy","department":"General Surgery"},{"name":"Open Varicocele Ligation","department":"General Surgery"},{"name":"Laproscopic Varicocele Ligation","department":"General Surgery"},{"name":"Anatrophic Nephrolithotomy","department":"General Surgery"},{"name":"PCNL (Percutaneous Nephrolithotomy )","department":"General Surgery"},{"name":"Open Pyelolithotomy","department":"General Surgery"},{"name":"Laparoscopic Pyelolithotomy","department":"General Surgery"},{"name":"Suprapubic Catheterisation","department":"General Surgery"},{"name":"Suprapubic Catheter Change","department":"General Surgery"},{"name":"Suprapubic Cystolithotomy","department":"General Surgery"},{"name":"Suprapubic Prostatectomy (Frayes)","department":"General Surgery"},{"name":"Augmentation Cystoplasty / Cystectomy","department":"General Surgery"},{"name":"Ureteric Reimplantation","department":"General Surgery"},{"name":"Ureterolithotomy","department":"General Surgery"},{"name":"Laparoscopic Ureterolithotomy","department":"General Surgery"},{"name":"Pyeloplasty","department":"General Surgery"},{"name":"Laparoscopic Pyeloplasty","department":"General Surgery"},{"name":"Endopyelotomy","department":"General Surgery"},{"name":"Percutaneous Nephrostomy (PCN)","department":"General Surgery"},{"name":"PCN Change","department":"General Surgery"},{"name":"Partial Nephrectomy","department":"General Surgery"},{"name":"Donor Nephrectomy","department":"General Surgery"},{"name":"Laparoscopic Live Donor Nephrectomy","department":"General Surgery"},{"name":"Renal Transplantation ( Recepient )","department":"General Surgery"},{"name":"Renal Biopsy","department":"General Surgery"},{"name":"Simple / Radical Nephrectomy","department":"General Surgery"},{"name":"Laparoscopic Simple Nephrectomy","department":"General Surgery"},{"name":"Adrenalectomy (Unilateral)","department":"General Surgery"},{"name":"Laparoscopic Adrenalectomy (Unilateral)","department":"General Surgery"},{"name":"Adrenalectomy (Bilateral)","department":"General Surgery"},{"name":"Laparoscopic Adrenalectomy (Bilateral)","department":"General Surgery"},{"name":"Cystoscopy","department":"General Surgery"},{"name":"DJ Stenting / RGP","department":"General Surgery"},{"name":"DJ Stent Removal","department":"General Surgery"},{"name":"TURP (Transurethral Resection Of Prostate)","department":"General Surgery"},{"name":"TURBT (Transurethral Resection Of Bladder Tumor)","department":"General Surgery"},{"name":"Prostate Biopsy","department":"General Surgery"},{"name":"Partial/Total Penectomy","department":"General Surgery"},{"name":"Inguinal Lymph Node Dissection( Unilateral)","department":"General Surgery"},{"name":"Inguinal Lymph Node Dissection( BIlateral)","department":"General Surgery"},{"name":"Urethroplasty / Genitoplasty","department":"General Surgery"},{"name":"NSV (Non Scalpel Vasectomy)","department":"General Surgery"},{"name":"Trendelenburg Operation With Or Without Stripping","department":"General Surgery"},{"name":"Multiple Perforator Ligation Under Local Anesthesia","department":"General Surgery"},{"name":"Subfasical Endoscopic Perforator Surgery (SEPS )","department":"General Surgery"},{"name":"Calibration (Urethral Dilatation )","department":"General Surgery"},{"name":"AV Fistula For Dialysis","department":"General Surgery"},{"name":"Upper Limb Amputation","department":"General Surgery"},{"name":"Above Knee Amputation","department":"General Surgery"},{"name":"Below Knee Amputation","department":"General Surgery"},{"name":"Soft Tissue Sarcoma Excision","department":"General Surgery"},{"name":"Amputation Of Toe/Finger","department":"General Surgery"},{"name":"Debridement Under General/spinal Anaesthesia","department":"General Surgery"},{"name":"Incision And Drainage Under Local Anaesthesia","department":"General Surgery"},{"name":"Incision And Drainage Under General Anaesthesia","department":"General Surgery"},{"name":"Skin Grafting Under Local Anesthesia","department":"General Surgery"},{"name":"Skin Grafting Under General Anesthesia","department":"General Surgery"},{"name":"Post Burn Contracture Release","department":"General Surgery"},{"name":"Dressing Large","department":"General Surgery"},{"name":"Excision And Flap Cover","department":"General Surgery"},{"name":"Microvascular Free Flap","department":"General Surgery"},{"name":"Excisional Biopsy(Lymph Node/lipoma/sebaceous Cyst/dermoid Cyst Etc.) Under Local Anaesthesia","department":"General Surgery"},{"name":"Excisional Biopsy Of Benign Lump Under General Anaesthesia","department":"General Surgery"},{"name":"Core Needle / Trucut Biopsy","department":"General Surgery"},{"name":"USG Guided Drainage Procedure Under LA","department":"General Surgery"},{"name":"PUC (Peruretheral Catheterisation )","department":"General Surgery"},{"name":"PUC Change","department":"General Surgery"},{"name":"Muscle Biopsy","department":"General Surgery"},{"name":"Open Decortication","department":"General Surgery"},{"name":"Laparoscopic Nephrectomy","department":"General Surgery"},{"name":"Inguinal/Iliac Lymph Node Dissection (Unilateral)","department":"General Surgery"},{"name":"Inguinal/ Iliac Lymph Node Dissection (Bilateral)","department":"General Surgery"},{"name":"Endovenous Laser Treatment For Varicose Vein (EVLT)","department":"General Surgery"},{"name":"Symes ( Through Ankle) Amputation","department":"General Surgery"},{"name":"Rays (Transmetatarsal ) Amputation","department":"General Surgery"},{"name":"VATS (Video Assisted Thoracoscopic Surgery)","department":"General Surgery"},{"name":"Laparoscopic Hellers Myotomy","department":"General Surgery"},{"name":"Bile Duct Stricture","department":"General Surgery"},{"name":"Whipples Procedure Open/laproscopic","department":"General Surgery"},{"name":"Laparoscopic / Open Pancreatic Psuedocyst Drainage","department":"General Surgery"},{"name":"Low Anterior Resection/Anterior Resection (LAR/AR)","department":"General Surgery"},{"name":"Inguinal/ Femoral Hernia Mesh Repair","department":"General Surgery"},{"name":"Laparoscopic (TAPP/TEP) Hernia Repair","department":"General Surgery"},{"name":"Open Incisional Hernia Repair","department":"General Surgery"},{"name":"Laproscopic Incisional Hernia Repair","department":"General Surgery"},{"name":"Lateral Internal Sphincterectomy","department":"General Surgery"},{"name":"Stapler Hemorrhoidectomy","department":"General Surgery"},{"name":"Orchidectomy","department":"General Surgery"},{"name":"Open Pyploplasty","department":"General Surgery"},{"name":"Varicose Vein Stripping","department":"General Surgery"},{"name":"Perforator Ligation Of Varicose Veins Under LA","department":"General Surgery"},{"name":"Triple Bypass For Hepatopancreaticobiliary Tumours","department":"General Surgery"},{"name":"Cholecystojejenostomy","department":"General Surgery"},{"name":"Distal Panceatectomy (Laproscopic/ Open)","department":"General Surgery"},{"name":"Total Pancreatectomy","department":"General Surgery"},{"name":"Exploratory Lap With Small Bowel Resection & Anastomosis","department":"General Surgery"},{"name":"Circular Stapler For Repair","department":"General Surgery"},{"name":"Composite Mesh Repair","department":"General Surgery"},{"name":"Debridement + STG","department":"General / Unmapped"},{"name":"Tendon Repair","department":"General / Unmapped"},{"name":"Total Parotidectomy","department":"General / Unmapped"},{"name":"Modified Radical Neck Dissection","department":"General / Unmapped"},{"name":"Peripheral Nerve Exploration And Repair","department":"Neuro- Surgery"},{"name":"Spine Discectomy","department":"Neuro- Surgery"},{"name":"Spine Laminectomy","department":"Neuro- Surgery"},{"name":"Ventriculoperitoneal Shunt Revision","department":"Neuro- Surgery"},{"name":"Nephrectomy - USC","department":"Nursing Management"},{"name":"Transurethral Resection Of Bladder Tumor (TURBT)","department":"Nursing Management"},{"name":"1st Trimester MTP","department":"Obst. & Gynaecology"},{"name":"Caesarean Hysterectomy","department":"Obst. & Gynaecology"},{"name":"D&C For Incomplete Abortion/retained POCs/MTP","department":"Obst. & Gynaecology"},{"name":"Hysterotomy","department":"Obst. & Gynaecology"},{"name":"Vulval Biopsy","department":"Obst. & Gynaecology"},{"name":"Vaginal Biopsy","department":"Obst. & Gynaecology"},{"name":"D&C/Fractional Currettage/D&E/ Only Dilatation Of Cervix","department":"Obst. & Gynaecology"},{"name":"Dilatation Of Cervix","department":"Obst. & Gynaecology"},{"name":"Colposcopy","department":"Obst. & Gynaecology"},{"name":"Polypectomy","department":"Obst. & Gynaecology"},{"name":"Cone Biopsy","department":"Obst. & Gynaecology"},{"name":"Cryocautery Cervix","department":"Obst. & Gynaecology"},{"name":"Bartholin Abscess Drainage/marsupilization/enucleation","department":"Obst. & Gynaecology"},{"name":"Vulval Cyst/ Hematoma Drainage/Vaginal Cyst","department":"Obst. & Gynaecology"},{"name":"Amniocentesis/Chorionic Villi Sampling","department":"Obst. & Gynaecology"},{"name":"Diagnostic Hysteroscopy","department":"Obst. & Gynaecology"},{"name":"Diag. Hysteroscopy & Laparoscopy","department":"Obst. & Gynaecology"},{"name":"Operative Hysteroscopy","department":"Obst. & Gynaecology"},{"name":"Hysterectomy (All Except Wertheiums)","department":"Obst. & Gynaecology"},{"name":"Tuboplasty","department":"Obst. & Gynaecology"},{"name":"Radical Vulvectomy","department":"Obst. & Gynaecology"},{"name":"Simple Vulvectomy","department":"Obst. & Gynaecology"},{"name":"Caesarean Section","department":"Obst. & Gynaecology"},{"name":"Myomectomy","department":"Obst. & Gynaecology"},{"name":"Abdominal Sling Procedure","department":"Obst. & Gynaecology"},{"name":"CPT Repair","department":"Obst. & Gynaecology"},{"name":"VVF/RVF","department":"Obst. & Gynaecology"},{"name":"Exploratory LaparotomyOvarian Malignancy","department":"Obst. & Gynaecology"},{"name":"Ovarian Cystectomy","department":"Obst. & Gynaecology"},{"name":"Exploratory Laparotomy For Ectopic Pregnancy","department":"Obst. & Gynaecology"},{"name":"Operative Laparocopic Procedure (excluding Laparoscopic Hysterectomy, Laparoscopic Myomectomy,Vault Prolapse)","department":"Obst. & Gynaecology"},{"name":"Instrumental Delivery","department":"Obst. & Gynaecology"},{"name":"MRP (Manual Removal Of Placenta)","department":"Obst. & Gynaecology"},{"name":"Cervical Encerclage","department":"Obst. & Gynaecology"},{"name":"2nd Trimester MTP","department":"Obst. & Gynaecology"},{"name":"Tubectomy","department":"Obst. & Gynaecology"},{"name":"Pyometra/Hematometra Drainage","department":"Obst. & Gynaecology"},{"name":"Hymenectomy","department":"Obst. & Gynaecology"},{"name":"Metroplasty","department":"Obst. & Gynaecology"},{"name":"Vault And Prolapse Surgeries (Without Mesh Charges)","department":"Obst. & Gynaecology"},{"name":"Operation For Stress Incontinence (Excluding Charges For Tapes)","department":"Obst. & Gynaecology"},{"name":"Colpotomy","department":"Obst. & Gynaecology"},{"name":"Fothergill Repair/Manchester Operation","department":"Obst. & Gynaecology"},{"name":"Wertheims Hysterectomy","department":"General / Unmapped"},{"name":"Dermoid Cyst Excision","department":"Ophthalmology"},{"name":"Excisional Biopsy","department":"Ophthalmology"},{"name":"Extra-ocular Foreign Body Removal","department":"Ophthalmology"},{"name":"Sebaceous Cyst","department":"Ophthalmology"},{"name":"Suture Removal Under GA","department":"Ophthalmology"},{"name":"Symblepherectomy With Amniotic Membrane Transplantation","department":"Ophthalmology"},{"name":"Wart Removal Under LA","department":"Ophthalmology"},{"name":"Buckle Removal","department":"Ophthalmology"},{"name":"Canaliculoplasty","department":"Ophthalmology"},{"name":"Canthotomy/Cantholysis Under LA","department":"Ophthalmology"},{"name":"Combined Cataract Surgery With Hydrophobic Single Piece SA Imported IOL & Glaucoma Surgery","department":"Ophthalmology"},{"name":"Combined Cataract Surgery With Conventional IOL & Glaucoma Surgery","department":"Ophthalmology"},{"name":"Corneal FB Removal","department":"Ophthalmology"},{"name":"Dacryocystectomy","department":"Ophthalmology"},{"name":"Dermoid Excision(scleral)","department":"Ophthalmology"},{"name":"Extra/Intra Capsular Cataract Extraction","department":"Ophthalmology"},{"name":"Extra Capsular Cataract Extarction With Conventional IOL","department":"Ophthalmology"},{"name":"Enucleation","department":"Ophthalmology"},{"name":"Enucleation With Orbital Implant","department":"Ophthalmology"},{"name":"Exenteration With Skin Grafting","department":"Ophthalmology"},{"name":"Phaco + IOL (acrylate Multi- Piece)","department":"Ophthalmology"},{"name":"Wart Excision","department":"Ophthalmology"},{"name":"Abscess Incision & Drainage(Lid) Under GA","department":"Ophthalmology"},{"name":"Phaco+ IOL(UV & Blue Light Filtrating Acrylate) Under LA","department":"Ophthalmology"},{"name":"Amputations Disarticulation Through Major Joints Of The Limb","department":"Orthopaedics"},{"name":"Amputations Disarticulation Through Small Joints Of Hand/Foot","department":"Orthopaedics"},{"name":"Amputations Excision Of Supernumery Digit","department":"Orthopaedics"},{"name":"Amputations Fore Quarter Amputation","department":"Orthopaedics"},{"name":"Amputations Hind Quarter Amputation","department":"Orthopaedics"},{"name":"Arthrodesis Of Large Joints (Hip, Knee, Shoulder, Ankle, Wrist)","department":"Orthopaedics"},{"name":"Arthrodesis Of Small Joints Of Hand / Foot","department":"Orthopaedics"},{"name":"Arthroscopic Surgery Shoulder - A) Bankart Repair","department":"Orthopaedics"},{"name":"Arthroscopic Surgery Shoulder -b) Rotator Cuff Repair","department":"Orthopaedics"},{"name":"Arthroscopic Lavage","department":"Orthopaedics"},{"name":"Arthroscopic Meniscectomy (partial / Total)","department":"Orthopaedics"},{"name":"Arthroscopic Ligament Reconstruction- A) ACL Reconstruction","department":"Orthopaedics"},{"name":"Arthroscopic Ligament Reconstruction- B) PCL Reconstruction","department":"Orthopaedics"},{"name":"Arthroscopic Removal Of Loose Body","department":"Orthopaedics"},{"name":"Arthroscopic Synovial Biopsy","department":"Orthopaedics"},{"name":"Arthroscopic Diagnostic Arthroscopy Of Large Joints","department":"Orthopaedics"},{"name":"Arthroscopic Diagnostic Arthroscopy Of Small Joints","department":"Orthopaedics"},{"name":"Biopsy Excisional Biopsy","department":"Orthopaedics"},{"name":"Biopsy Needle Biopsy","department":"Orthopaedics"},{"name":"Biopsy Open Biopsy","department":"Orthopaedics"},{"name":"Biopsy Arthrography","department":"Orthopaedics"},{"name":"Bone Grafting: Composite Grafting","department":"Orthopaedics"},{"name":"Bone Grafting: Fibular/ Tibial Grafting","department":"Orthopaedics"},{"name":"Bone Grafting: Iliac Crest Grafting","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Bone Grafting: Phemister Grafting","department":"Orthopaedics"},{"name":"Bone Grafting: Core Decompression Hip","department":"Orthopaedics"},{"name":"Bone Grafting: Muscle Pedicle Bone Grafting","department":"Orthopaedics"},{"name":"Dressings, Debridement & Repair","department":"Orthopaedics"},{"name":"Dressings, Debridement Fasciectomy","department":"Orthopaedics"},{"name":"Dressings, Debridement Excision Of Accessory Bone (Navicular)","department":"Orthopaedics"},{"name":"Dressings, Debridement Fibulectomy","department":"Orthopaedics"},{"name":"Excisional Arthroplasty Of Elbow","department":"Orthopaedics"},{"name":"Excisional Arthroplasty Of Hip","department":"Orthopaedics"},{"name":"Excisional Arthroplasty Of Small Joints Of Hand /foot","department":"Orthopaedics"},{"name":"External Fixation Of Fractures, External Fixation With Soft Tissue Reconstruction Procedures","department":"Orthopaedics"},{"name":"External Fixation Of Fractures Mini Fixator","department":"Orthopaedics"},{"name":"External Fixation Of Fractures Ring Fixator","department":"Orthopaedics"},{"name":"External Fixation Of Fractures Tubular External Fixator","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Interlocking Nailing","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures K. Wire Fixation","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures K-Nailing","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Femur Neck Reconstruction","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Plating Single Bone","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Screw Fixation","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Special Plating Procedures - Elbow, Clavicle, Proximal And Distal Tibia Lower End Femur, Calcaneum, Scapula","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Dynamic Hip Screw","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Dynamic Compression Screw","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Condylar Blade Plate","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Tension Band Wiring","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Cannulated Screw Fixation","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Partial (Hemi) Hip Replacement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Total Joint Replacement Of Small Joints Of Hand Or Foot","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Total Hip Replacement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Revision Total Knee Replacement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Uni-condylar Knee Replacement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Total Shoulder/Elbow Replacement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Total Ankle Replacement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Revision Total Hip Replacement","department":"Orthopaedics"},{"name":"Manipulations Correction Of Deformities","department":"Orthopaedics"},{"name":"Muscle And Tendon Transfers (Upper And Lower Limbs) Opponensplasty","department":"General / Unmapped"},{"name":"Muscle And Tendon Transfers (Upper And Lower Limbs) Eggers Procedure","department":"General / Unmapped"},{"name":"Muscle And Tendon Transfers (Upper And Lower Limbs) Trapezius Transfer","department":"General / Unmapped"},{"name":"Muscle And Tendon Transfers (Upper And Lower Limbs) Nerve Repair/grafting","department":"Orthopaedics"},{"name":"Muscle And Tendon Transfers (Upper And Lower Limbs) Surgical Releases For Non Ã¢â‚¬â€œtraumatic Disorders","department":"Orthopaedics"},{"name":"Muscle And Tendon Transfers (Upper And Lower Limbs) Other Named Muscle And Tendon Transfer Procedures","department":"Orthopaedics"},{"name":"Open Reduction Of D.D.H. / C.D.K","department":"Orthopaedics"},{"name":"(Developmental Dislocation Hip / Congenital Dislocation Knee)","department":"Orthopaedics"},{"name":"Open Reduction Of Dislocation of Large Joints","department":"Orthopaedics"},{"name":"Open Reduction Of Dislocation of Small Joints","department":"Orthopaedics"},{"name":"Operations For Infection Saucerization","department":"Orthopaedics"},{"name":"Operations For Infection Sinus Tract Excision","department":"Orthopaedics"},{"name":"Osteotomy Corrective Osteotomy Of Long Bones (inclusive Of Fixation)","department":"Orthopaedics"},{"name":"Osteotomy Corrective Osteotomy Of Small Bones(inclusive Of Fixation)","department":"Orthopaedics"},{"name":"Osteotomy French Osteotomy(inclusive Of Fixation)","department":"Orthopaedics"},{"name":"Osteotomy High Tibial Osteotomy(inclusive Of Fixation)","department":"Orthopaedics"},{"name":"Osteotomy Valgus / Varus Osteotomy(inclusive Of Fixation)","department":"Orthopaedics"},{"name":"Skin Coverage Abdominal Flap","department":"Orthopaedics"},{"name":"Skin Coverage Cross Finger Flap","department":"Orthopaedics"},{"name":"Skin Coverage Cross Leg Flap","department":"Orthopaedics"},{"name":"Skin Coverage Free Flap","department":"Orthopaedics"},{"name":"Skin Coverage Full Thickness Skin Grafting","department":"Orthopaedics"},{"name":"Skin Coverage Groin Flap","department":"Orthopaedics"},{"name":"Skin Coverage Myo-cutaneous Flap","department":"Orthopaedics"},{"name":"Skin Coverage Pedicle Flap","department":"Orthopaedics"},{"name":"Skin Coverage Rotation Flap","department":"Orthopaedics"},{"name":"Skin Coverage Split Thickness Skin Grafting","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Anterior Transposition Of Ulnar Nerve","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Bankarts Operation","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Bristows Operation","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Joint Debridement","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Ligament Reconstruction Of The Knee, Elbow, Ankle","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Mc Bride Procedure","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Neurolysis","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Putti- Platt Operation","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Reconstruction Surgery Of The Hand (for Post-traumatic & Congenital Anomalies / Deformities)","department":"Orthopaedics"},{"name":"Soft Tissue Reconstructive Procedures Synovectomy","department":"Orthopaedics"},{"name":"Tumour Surgery Wide Resection Of The Large Tumour","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Carpal Tunnel Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Defatting Operation","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations De-Quervains Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Max Page Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Postero Medial Soft Tissue Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Soutters And Yaunts Soft Tissue Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Steindlers Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Subcutaneous Tenotomy","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Syndactyly Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations T.A. Lengthening","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Tenotomy-open","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Trigger Finger/thumb Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Wilsons Soft Tissue Release","department":"Orthopaedics"},{"name":"Soft Tissue Release Operations Z-plasty For Contractures","department":"Orthopaedics"},{"name":"Spine Antero-lateral Decompression","department":"Orthopaedics"},{"name":"Spine Anterior Release In Spine Deformity","department":"Orthopaedics"},{"name":"Spine Anterior Release With Instrumentation","department":"Orthopaedics"},{"name":"Spine Anterior Spinal Fusion (ALIFF) With Instrumentation","department":"Orthopaedics"},{"name":"Spine Excision Of Diastematomyelia","department":"Orthopaedics"},{"name":"Spine Posterolateral Spinal Fusion","department":"Orthopaedics"},{"name":"Spine Posterolateral Spinal Fusion With Instrumentation","department":"Orthopaedics"},{"name":"Spine Posterior Spinal Fusion With Instrumentation","department":"Orthopaedics"},{"name":"Spinal Fusion (PLIFF / TLIFF) With Instrumentation","department":"Orthopaedics"},{"name":"Spinal Instrumentation Posterior / Anterior (Without Fusion)","department":"Orthopaedics"},{"name":"Spine Transthoracic Decompression","department":"Orthopaedics"},{"name":"Curettage","department":"Orthopaedics"},{"name":"Curettage With Bone Grafting","department":"Orthopaedics"},{"name":"Curettage With Bone Cement","department":"Orthopaedics"},{"name":"Tumour Surgery Debulking Of The Tumour","department":"Orthopaedics"},{"name":"Excision Of The Tumours Of The Hand Or Foot","department":"Orthopaedics"},{"name":"Wide Resection Of The Large Tumour","department":"Orthopaedics"},{"name":"Resection Arthrodesis (with Internal Or External Fixation)","department":"Orthopaedics"},{"name":"Resection Reconstruction With Tumour Prosthesis","department":"Orthopaedics"},{"name":"Implant Removal Wires / Screws","department":"Orthopaedics"},{"name":"Implant Removal Nails","department":"Orthopaedics"},{"name":"Implant Removal Plates","department":"Orthopaedics"},{"name":"Implant Removal Endoprosthesis","department":"Orthopaedics"},{"name":"Implant Removal Spine Implants","department":"Orthopaedics"},{"name":"Surgeries On Brachial Plexus Exploration And Repair","department":"Orthopaedics"},{"name":"Surgeries On Brachial Plexus Intercostsl Neurotization","department":"Orthopaedics"},{"name":"Surgeries On Brachial Plexus Nerve Grafting","department":"Orthopaedics"},{"name":"Arthroscopic Surgery Shoulder - B) Rotator Cuff Repair","department":"Orthopaedics"},{"name":"External Fixation Of Fractures Pin And Plaster Application","department":"Orthopaedics"},{"name":"Internal Fixation Of Fractures Special Plating Procedures -Pelvis And Acetabulum","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Conversion Of Uni-Condylar Knee Into TKA","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Joint Replacements (Arthroplasty) Conversion Of HTO Into TKA","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Reverse Shoulder Arthroplasty","department":"Orthopaedics"},{"name":"Manipulations Closed Reductions Of Fractures And Dislocations","department":"Orthopaedics"},{"name":"Manipulation Under G.A","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) HemiShoulder Replacement","department":"Orthopaedics"},{"name":"Muscle And Tendon Transfers","department":"Orthopaedics"},{"name":"Open Reduction / Dislocations Open Reduction Of D.D.H. / C.D.K","department":"Orthopaedics"},{"name":"Operations For Infection Sequestrectomy","department":"Orthopaedics"},{"name":"Orthoses/Splints Body Jacket (PVC)","department":"Orthopaedics"},{"name":"Orthoses/Splints Floor Reaction Orthosis (FRO)","department":"Orthopaedics"},{"name":"Orthoses/Splints Hand Splints","department":"Orthopaedics"},{"name":"Osteotomy Mc Murray Osteotomy(inclusive Of Fixation)","department":"Orthopaedics"},{"name":"Re-implantation Limb","department":"Orthopaedics"},{"name":"Skeletal Traction Skull Traction","department":"Orthopaedics"},{"name":"Skeletal Traction Traction Through Tibia, Femur, Olecranon, Calcaneum","department":"Orthopaedics"},{"name":"Tumour Surgery Curettage","department":"Orthopaedics"},{"name":"Tumour Surgery Curettage With Bone Grafting","department":"Orthopaedics"},{"name":"Tumour Surgery Curettage With Bone Cement","department":"Orthopaedics"},{"name":"Joint Replacements (Arthroplasty) Total Knee Replacement","department":"Orthopaedics"},{"name":"Tonsilloadenoidectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Antral Biopsy","department":"Otorhinolaryngology (ENT)"},{"name":"Antrum Wash","department":"Otorhinolaryngology (ENT)"},{"name":"Biopsy Of Ulcer/Growth Under LA","department":"Otorhinolaryngology (ENT)"},{"name":"Biopsy Of Ulcer/Growth Under GA - ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Bronchoscopy","department":"Otorhinolaryngology (ENT)"},{"name":"Bronchoscopy (Rigid/Interventional)","department":"Otorhinolaryngology (ENT)"},{"name":"Bronchoscopy (Fibreoptic)","department":"Otorhinolaryngology (ENT)"},{"name":"Caldwell Lucs Operation","department":"Otorhinolaryngology (ENT)"},{"name":"Hemimandibulectomy - ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Cochlear Implant Surgery","department":"Otorhinolaryngology (ENT)"},{"name":"Condylectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Direct Laryngoscopy","department":"Otorhinolaryngology (ENT)"},{"name":"Examination Under G.A","department":"Otorhinolaryngology (ENT)"},{"name":"Endoscopic DCR","department":"Otorhinolaryngology (ENT)"},{"name":"Endoscopic Pituitary Adenoma Removal","department":"Otorhinolaryngology (ENT)"},{"name":"Endoscopic CSF Rhinorrhoea Repair","department":"Otorhinolaryngology (ENT)"},{"name":"Ethmoidectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Frontal Sinus Operation","department":"Otorhinolaryngology (ENT)"},{"name":"FESS","department":"Otorhinolaryngology (ENT)"},{"name":"Facial Nerve Decompression","department":"Otorhinolaryngology (ENT)"},{"name":"Fracture Jaw Open Reduction","department":"Otorhinolaryngology (ENT)"},{"name":"Fracture Jaw Closed Reduction","department":"Otorhinolaryngology (ENT)"},{"name":"Foreign Body Ear And Nose Removal","department":"Otorhinolaryngology (ENT)"},{"name":"Glomus Tumour Excision","department":"Otorhinolaryngology (ENT)"},{"name":"Segmental/ Marginal Mandibulectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Lateral Rhinotomy","department":"Otorhinolaryngology (ENT)"},{"name":"Lymphnode Excision Biopsy","department":"Otorhinolaryngology (ENT)"},{"name":"Microlaryngeal Surgery","department":"Otorhinolaryngology (ENT)"},{"name":"Myringoplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Mastoidectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Modified Radical Mastoidectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Maxillectomy-ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Meatoplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Myringotomy","department":"Otorhinolaryngology (ENT)"},{"name":"Nasal Cautery","department":"Otorhinolaryngology (ENT)"},{"name":"Nasal Polypectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Nerve Repair And Grafting","department":"Otorhinolaryngology (ENT)"},{"name":"Nasal Bone Fracture Reduction","department":"Otorhinolaryngology (ENT)"},{"name":"Ossiculoplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Submucous Resection Of Septum -ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Preauricular Sinus Excision Under GA -ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Preauricular Sinus Excision Under LA","department":"Otorhinolaryngology (ENT)"},{"name":"Pinnaplasty/Atresioplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Reconstruction With Free Flap","department":"Otorhinolaryngology (ENT)"},{"name":"Plastopharyngoplasty For Rhinolalis Absenta","department":"Otorhinolaryngology (ENT)"},{"name":"Palatopharygouvuloplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Parotid Fistula Closure","department":"Otorhinolaryngology (ENT)"},{"name":"Rhinoplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Septoplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Stapedectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Synechiae Release","department":"Otorhinolaryngology (ENT)"},{"name":"Thyroplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Tracheostomy-ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Turbinectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Tympanoplasty","department":"Otorhinolaryngology (ENT)"},{"name":"Tonsillectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Transpalatal Operation","department":"Otorhinolaryngology (ENT)"},{"name":"Temporal Bone Resection","department":"Otorhinolaryngology (ENT)"},{"name":"Charges For Glue In Procedures","department":"Otorhinolaryngology (ENT)"},{"name":"Total/NearTotal Thyroidectomy - ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Hemithyroidectomy - ENT","department":"Otorhinolaryngology (ENT)"},{"name":"Epigastric/ Umbilical Hernia Repair -PS","department":"Pediatric Surgery"},{"name":"Abdominoperineal Pull Through","department":"Pediatric Surgery"},{"name":"Spleenectomy","department":"Pediatric Surgery"},{"name":"Stitch Removal Under G.A.","department":"Pediatric Surgery"},{"name":"Surgical Separation Of Conjoined Siamese Twins","department":"Pediatric Surgery"},{"name":"Syndactyle","department":"Pediatric Surgery"},{"name":"Tapping Of Hydrocele","department":"Pediatric Surgery"},{"name":"Testicular Biopsy","department":"Pediatric Surgery"},{"name":"Thyroglossal Duct Excision","department":"Pediatric Surgery"},{"name":"Thyroglossal Sinus And Fistula Excision","department":"Pediatric Surgery"},{"name":"Total Correction Of Extrophy Of Urinary Bladder","department":"Pediatric Surgery"},{"name":"Tracheo-oesophageal Fistula With Oesophageal Atresia","department":"Pediatric Surgery"},{"name":"Transposition Of Anus For Ectopic Anus","department":"Pediatric Surgery"},{"name":"Ureteric Sigmoidostomy","department":"Pediatric Surgery"},{"name":"Urethroplasty For Penile Or Penoscrotal Type Hypospadias","department":"Pediatric Surgery"},{"name":"Venous Cutdown","department":"Pediatric Surgery"},{"name":"Radical Nephrectomy For Wilms Tumor","department":"Pediatric Surgery"},{"name":"Abdominal Neuroblastoma Excision","department":"Pediatric Surgery"},{"name":"Soft Tissue Sarcoma Excision Limb","department":"Pediatric Surgery"},{"name":"Sacrococcygeal Teratoma Excision","department":"Pediatric Surgery"},{"name":"Retroperitoneal Tumor Excision -PS","department":"Pediatric Surgery"},{"name":"Cervicofacial Teratoma Excision","department":"Pediatric Surgery"},{"name":"Decortication - Pulmonary","department":"Pediatric Surgery"},{"name":"Thoracotomy For Cysts/Mass","department":"Pediatric Surgery"},{"name":"Thoracotomy For Lobectomy","department":"Pediatric Surgery"},{"name":"Exploratory Laparatomy","department":"Pediatric Surgery"},{"name":"Debridement Under GA","department":"Pediatric Surgery"},{"name":"Meningomyelocele Excision And Repair","department":"Pediatric Surgery"},{"name":"Encephalocele Excision And Repair","department":"Pediatric Surgery"},{"name":"Child Sexual Abuse Repair Of Vagina/Rectum","department":"Pediatric Surgery"},{"name":"Liver Hydatid Cyst Excision","department":"Pediatric Surgery"},{"name":"Craniosynostosis - Pi Craniectomy","department":"Pediatric Surgery"},{"name":"Breast Lump Excision","department":"Pediatric Surgery"},{"name":"Superficial Parotidectomy","department":"Pediatric Surgery"},{"name":"VATS (Video Assisted Thoracoscopic Surgery - PS)","department":"Pediatric Surgery"},{"name":"Ranula - Marsupalization","department":"Pediatric Surgery"},{"name":"Congenital Diaphragmatic Hernia Repair","department":"Pediatric Surgery"},{"name":"Gastric Pull Up","department":"Pediatric Surgery"},{"name":"Colonic Transposition","department":"Pediatric Surgery"},{"name":"Isolated TEF Repair","department":"Pediatric Surgery"},{"name":"Esophageal Resection","department":"Pediatric Surgery"},{"name":"Hellers Cardiomyotomy","department":"Pediatric Surgery"},{"name":"Fundoplication - Nissens/Thals","department":"Pediatric Surgery"},{"name":"Rigid Bronchoscopy","department":"Pediatric Surgery"},{"name":"Bronchoscopy - Foreign Body Removal","department":"Pediatric Surgery"},{"name":"Omphalocele Repair - Silo Procedure","department":"Pediatric Surgery"},{"name":"Omphalocele Repair - Primary Repair","department":"Pediatric Surgery"},{"name":"Gastroschisis - Silo Procedure","department":"Pediatric Surgery"},{"name":"Gastroschisis - Primary Repair","department":"Pediatric Surgery"},{"name":"Inguinal Herniotomy","department":"Pediatric Surgery"},{"name":"Duodenoduodenostomy For Duodenal Atresia","department":"Pediatric Surgery"},{"name":"Intestinal Atresia - Repair","department":"Pediatric Surgery"},{"name":"Neonatal Exploratory Laparatomy","department":"Pediatric Surgery"},{"name":"Meckels Diverticulectomy","department":"Pediatric Surgery"},{"name":"Ladds Procedure","department":"Pediatric Surgery"},{"name":"Mesenteric Cyst Excision","department":"Pediatric Surgery"},{"name":"Duplication Cyst Intestinal Excision","department":"Pediatric Surgery"},{"name":"Autologous Intestinal Reconstruction Surgery (AIRS)","department":"Pediatric Surgery"},{"name":"PaediatricTotal Proctocolectomy","department":"Pediatric Surgery"},{"name":"Necrotizing Enterocolitis","department":"Pediatric Surgery"},{"name":"Second Look Surgery For NEC","department":"Pediatric Surgery"},{"name":"Investigation Under C Arm And GA","department":"Pediatric Surgery"},{"name":"Sigmoid Colostomy","department":"Pediatric Surgery"},{"name":"Ileostomy","department":"Pediatric Surgery"},{"name":"Feeding Jejunostomy","department":"Pediatric Surgery"},{"name":"Restroration Of Continuity For Stoma","department":"Pediatric Surgery"},{"name":"Rectal Biopsy - Full Thickness Under GA","department":"Pediatric Surgery"},{"name":"Pull Through Procedure For Hirschsprungs Disease","department":"Pediatric Surgery"},{"name":"Transanal Endorectal Pull Through","department":"Pediatric Surgery"},{"name":"Laproscopic Pull Through For Hirschsprungs Disease","department":"Pediatric Surgery"},{"name":"Martins Procedure For Long Segment Hirschsprungs Disease","department":"Pediatric Surgery"},{"name":"Kimuras Procedure For Hirschsprungs Disease","department":"Pediatric Surgery"},{"name":"Posterior Internal Sphincter Myectomy","department":"Pediatric Surgery"},{"name":"Lateral Internal Sphichterotomy","department":"Pediatric Surgery"},{"name":"Rectopexy","department":"Pediatric Surgery"},{"name":"Laparoscopic Rectopexy","department":"Pediatric Surgery"},{"name":"Fistulectomy","department":"Pediatric Surgery"},{"name":"Hemangioma Sclerotherapy","department":"Pediatric Surgery"},{"name":"Hemangioma Excision","department":"Pediatric Surgery"},{"name":"Intraoperative Cholangiogram","department":"Pediatric Surgery"},{"name":"Cholecystectomy (Laparoscopic/Open)","department":"Pediatric Surgery"},{"name":"Cystectomy","department":"Pediatric Surgery"},{"name":"Drainage (Surgical) Of Liver Abscess","department":"Pediatric Surgery"},{"name":"Portocaval Shunt For Portal Hypertension","department":"Pediatric Surgery"},{"name":"Proximal Splenorenal Shunt For Portal Hypertension","department":"Pediatric Surgery"},{"name":"Mesocaval Shunt For Portal Hypertension","department":"Pediatric Surgery"},{"name":"Distal Splenorenal Shunt (Warren/Zeppa) For Portal Hypertension","department":"Pediatric Surgery"},{"name":"Rex Shunt For Portal Hypertension","department":"Pediatric Surgery"},{"name":"Suguira Procedure For Portal Hypertension","department":"Pediatric Surgery"},{"name":"Cystogastrostomy For Pseudocyst Pancreas","department":"Pediatric Surgery"},{"name":"Puestows Procedure For Pancreatitis","department":"Pediatric Surgery"},{"name":"Pancreatectomy","department":"Pediatric Surgery"},{"name":"Ureterocele - Endoscopic Decompression","department":"Pediatric Surgery"},{"name":"Ureterocele - Excision And Ureteroneocystomy","department":"Pediatric Surgery"},{"name":"Spina Bifida Occulta - Tethered Cord Detethering","department":"Pediatric Surgery"},{"name":"Augmentation Cystoplasty","department":"Pediatric Surgery"},{"name":"Gastrocystoplasty","department":"Pediatric Surgery"},{"name":"Extrophy Bladder Neck Reconstruction","department":"Pediatric Surgery"},{"name":"Fascial Sling For Urinary Incontinence","department":"Pediatric Surgery"},{"name":"Continent Urinary Diversion","department":"Pediatric Surgery"},{"name":"Abdominoplasty (Monfort) For Prune Belly Syndrome","department":"Pediatric Surgery"},{"name":"Transuretero-ureterostomy","department":"Pediatric Surgery"},{"name":"Snodgras Urethroplasty","department":"Pediatric Surgery"},{"name":"Anterior Urethral Valve Excision","department":"Pediatric Surgery"},{"name":"Preputioplasty","department":"Pediatric Surgery"},{"name":"Gender Reassignement For Disorder Of Sexual Differentiation","department":"Pediatric Surgery"},{"name":"Vaginoplasty","department":"Pediatric Surgery"},{"name":"Penoscrotal Transposition - Treatment","department":"Pediatric Surgery"},{"name":"Exploratory Laparotomy With Additional Procedures","department":"Pediatric Surgery"},{"name":"Ligation Of Umbelical Polyp","department":"Pediatric Surgery"},{"name":"Orcheictomy","department":"Pediatric Surgery"},{"name":"Orchiopexy","department":"Pediatric Surgery"},{"name":"Preauricular Sinus Excision","department":"Pediatric Surgery"},{"name":"Extrophy Bladder Closure","department":"Pediatric Surgery"},{"name":"Pyelolithotomy","department":"Pediatric Surgery"},{"name":"Pyeloroplasty","department":"Pediatric Surgery"},{"name":"Splenectomy","department":"Pediatric Surgery"},{"name":"Extrophy Bladder Epispadias Repair","department":"Pediatric Surgery"},{"name":"Urinary Diversion Pyelostomy","department":"Pediatric Surgery"},{"name":"Urinary Diversion Vesicostomy","department":"Pediatric Surgery"},{"name":"Radical Nephrectomy For Neoplastic","department":"Pediatric Surgery"},{"name":"Parathyroidectomy PS","department":"Pediatric Surgery"},{"name":"Hemithyroidectomy PS","department":"Pediatric Surgery"},{"name":"Total/Near Total Thyroidectomy","department":"Pediatric Surgery"},{"name":"Varicocele Ligation","department":"Pediatric Surgery"},{"name":"Investigation With C Arm Under GA","department":"Pediatric Surgery"},{"name":"Colostomy","department":"Pediatric Surgery"},{"name":"Rectal Prolapse Repair PS","department":"Pediatric Surgery"},{"name":"Fistulectomy For Fistula In Ano","department":"Pediatric Surgery"},{"name":"Laproscopic/Open Pancreatic Pseudocyst Drainage","department":"Pediatric Surgery"},{"name":"Lateral Pancreatico Jejunostomy","department":"Pediatric Surgery"},{"name":"Craniotomy","department":"Pediatrics"},{"name":"Endoscopic Third Ventriculostomy","department":"Pediatrics"},{"name":"Congenital Diaphragmatic Hernia Repair-ped","department":"Pediatrics"},{"name":"Tracheoesophageal Fistulat With Esophageal Atresia Repair","department":"Pediatrics"},{"name":"Exploratory Laparatomy With Additional Procedure","department":"Pediatrics"},{"name":"Contracture Release Like At Hip, Knee, Elbow,","department":"Physical Medicine & Rehabilitation"},{"name":"Cystoscopy In Neurogenic Bladder","department":"Physical Medicine & Rehabilitation"},{"name":"Dupuytrens Soft Tissue Release","department":"Physical Medicine & Rehabilitation"},{"name":"Interlaminar Blocks","department":"Physical Medicine & Rehabilitation"},{"name":"Joint Aspiration","department":"Physical Medicine & Rehabilitation"},{"name":"Lumbar Interlaminal Epidural","department":"Physical Medicine & Rehabilitation"},{"name":"Nucleoplasty","department":"Physical Medicine & Rehabilitation"},{"name":"Osteotomies E.g. For Genu Valgum / Varum, Hip","department":"Physical Medicine & Rehabilitation"},{"name":"Peripheral Nerve Blocks","department":"Physical Medicine & Rehabilitation"},{"name":"Peripheral Nerve Multiple Site Ablation","department":"Physical Medicine & Rehabilitation"},{"name":"Peripheral Nerve Single Site Ablation","department":"Physical Medicine & Rehabilitation"},{"name":"Platelet Rich Plasma Injections","department":"Physical Medicine & Rehabilitation"},{"name":"Prolotherapy Injections","department":"Physical Medicine & Rehabilitation"},{"name":"Release Of Pulleys In Hand","department":"Physical Medicine & Rehabilitation"},{"name":"Sacral Anterior Root Stimulation","department":"Physical Medicine & Rehabilitation"},{"name":"Sacro-coccygeal Nerve Blocks","department":"Physical Medicine & Rehabilitation"},{"name":"Sacro-Iliac Joint Ablation","department":"Physical Medicine & Rehabilitation"},{"name":"Sacro-iliac Joint Injections","department":"Physical Medicine & Rehabilitation"},{"name":"Skin Coverage Myo-plasty With/without Skin Grafting","department":"Physical Medicine & Rehabilitation"},{"name":"Skin Coverage Pedicle Flap","department":"Physical Medicine & Rehabilitation"},{"name":"Skin Coverage Rotation Flap","department":"Physical Medicine & Rehabilitation"},{"name":"Soft Tissue Reconstructive Procedures Pollicization / Toe Transfers And Other Specialized Procedures","department":"Physical Medicine & Rehabilitation"},{"name":"Soft Tissue Release Operations","department":"Physical Medicine & Rehabilitation"},{"name":"Soft Tissue Release Operations Torticollis Release","department":"Physical Medicine & Rehabilitation"},{"name":"Syme ( Through Ankle) Amputation","department":"Physical Medicine & Rehabilitation"},{"name":"Tenotomy","department":"Physical Medicine & Rehabilitation"},{"name":"Thoracic Facet Joint Injections","department":"Physical Medicine & Rehabilitation"},{"name":"Thoracic Intercostal Nerve Block","department":"Physical Medicine & Rehabilitation"},{"name":"Trigger Point Injections","department":"Physical Medicine & Rehabilitation"},{"name":"Vertebroplasty","department":"Physical Medicine & Rehabilitation"},{"name":"Laparoscopic Ureterolithotomy","department":"Physiology"},{"name":"Triple Procedure(PK+cataract Surgery+Hydrophobic Aspheric With Yellow Chromophore IOL)","department":"Psychology"},{"name":"Intervention Bronchoscopy","department":"Pulmonary Medicine"},{"name":"Intra-cavitary Brachytherapy","department":"Radiation Oncology"},{"name":"Brachytherapy(Miscellaneous)","department":"Radiation Oncology"},{"name":"Examination Under Anesthesia(EUA)","department":"Radiation Oncology"},{"name":"Abdominoperineal Resection","department":"Surgical Gastroenterology"},{"name":"Anterior Resection With Or Without Diverting Stoma","department":"Surgical Gastroenterology"},{"name":"CBD Exploration And Primary Closure","department":"Surgical Gastroenterology"},{"name":"CBD Exploration With Choledochoduodenostomy","department":"Surgical Gastroenterology"},{"name":"CDC Excision With RYHJ With Cholecystectomy With Liver Biopsy","department":"Surgical Gastroenterology"},{"name":"Cholecystostomy Laparoscopic","department":"Surgical Gastroenterology"},{"name":"Cholecystostomy Open","department":"Surgical Gastroenterology"},{"name":"Choledochal Cyst Excision With RYHJ","department":"Surgical Gastroenterology"},{"name":"Colon Pull Up With Cervical Esophago-colic Anastomosis","department":"Surgical Gastroenterology"},{"name":"Colostomy Closure","department":"Surgical Gastroenterology"},{"name":"Completion Proctocolectomy With IPAA","department":"Surgical Gastroenterology"},{"name":"Cystogastrostomy Laparoscopic","department":"Surgical Gastroenterology"},{"name":"Cystogastrostomy Open","department":"Surgical Gastroenterology"},{"name":"Cystojejunostomy Laparoscopic","department":"Surgical Gastroenterology"},{"name":"Cystojejunostomy Open","department":"Surgical Gastroenterology"},{"name":"Cystopericystectomy","department":"Surgical Gastroenterology"},{"name":"Delayed Primary Closure","department":"Surgical Gastroenterology"},{"name":"Deroofing Of Cyst","department":"Surgical Gastroenterology"},{"name":"Diagnostic Laparoscopy With Or Without Biopsy","department":"Surgical Gastroenterology"},{"name":"Diagnostic Thoracoscopy","department":"Surgical Gastroenterology"},{"name":"Distal Gastrectomy","department":"Surgical Gastroenterology"},{"name":"Distal Panceatectomy Laparoscopic","department":"Surgical Gastroenterology"},{"name":"Distal Panceatectomy Open","department":"Surgical Gastroenterology"},{"name":"Distal Pancreatectomy With Splenectomy","department":"Surgical Gastroenterology"},{"name":"Distal Splenorenal Shunt","department":"Surgical Gastroenterology"},{"name":"Diversion Ileostomy/ Colostomy","department":"Surgical Gastroenterology"},{"name":"Duodenojejunostomy","department":"Surgical Gastroenterology"},{"name":"Duodeum Preserving Pancreatic Head Resection (Beger)","department":"Surgical Gastroenterology"},{"name":"Gastric Pull Up With Cervical Esophago-gastric Anastomosis","department":"Surgical Gastroenterology"},{"name":"Gastrojejunostomy","department":"Surgical Gastroenterology"},{"name":"Head Coring Of Pancreas With LPJ","department":"Surgical Gastroenterology"},{"name":"HERNIOPLASTY","department":"Surgical Gastroenterology"},{"name":"Highly Selective Vagotomy","department":"Surgical Gastroenterology"},{"name":"Ileostomy Closure","department":"General / Unmapped"},{"name":"Intercostal Drainage Tube Insertion Procedure","department":"Surgical Gastroenterology"},{"name":"Laparoscopic/Thoracoscopic Assisted Oesophagectomy","department":"Surgical Gastroenterology"},{"name":"Lateral Pancreaticojejunostomy With Hepaticojejunostomy","department":"Surgical Gastroenterology"},{"name":"Left Hemicolectomy Laparoscopic","department":"Surgical Gastroenterology"},{"name":"Left Hemicolectomy Open","department":"Surgical Gastroenterology"},{"name":"Left Hemihepatectomy","department":"Surgical Gastroenterology"},{"name":"Low Anterior Resection With Or Without Diverting Stoma","department":"Surgical Gastroenterology"},{"name":"Neck Lymph Node Dissection Unilateral","department":"Surgical Gastroenterology"},{"name":"Omental Patch Repair Of Perforated Peptic Ulcer","department":"Surgical Gastroenterology"},{"name":"Pancreaticodudenectomy Laparoscopic Assisted","department":"Surgical Gastroenterology"},{"name":"Pancreaticoduodenectomy Open","department":"General / Unmapped"},{"name":"Portocaval Shunt","department":"General / Unmapped"},{"name":"Proximal Splenorenal Shunt","department":"General / Unmapped"},{"name":"Rectopexy Laparoscopic","department":"Surgical Gastroenterology"},{"name":"Rectopexy Open","department":"Surgical Gastroenterology"},{"name":"Resection And Anastomosis Of Bowel","department":"Surgical Gastroenterology"},{"name":"Resection And Anastomosis With Diverting Stoma","department":"Surgical Gastroenterology"},{"name":"Right Hemicolectomy Laparoscopic Assisted","department":"Surgical Gastroenterology"},{"name":"Right Hemicolectomy Open","department":"Surgical Gastroenterology"},{"name":"Right Hemihepatectomy","department":"Surgical Gastroenterology"},{"name":"Right Trisectionectomy/Extended Right Hepatectomy","department":"General / Unmapped"},{"name":"Sigmoidectomy With Or Without Colostomy","department":"Surgical Gastroenterology"},{"name":"Splenectomy With Or Without Devascularisation","department":"Surgical Gastroenterology"},{"name":"Subtotal Colectomy With Ileostomy","department":"Surgical Gastroenterology"},{"name":"Total Proctocolectomy With IPAA","department":"Surgical Gastroenterology"},{"name":"Transhiatal Oesophagectomy","department":"Surgical Gastroenterology"},{"name":"Transthoracic Oesophagectomy","department":"Surgical Gastroenterology"},{"name":"Ultra Low Anterior Resection With Or Without Diverting Stoma","department":"Surgical Gastroenterology"},{"name":"Vagotomy With Pyloroplasty/gastrojejunostomy","department":"Surgical Gastroenterology"},{"name":"Wedge Resection Of Liver","department":"Surgical Gastroenterology"},{"name":"Wide Local Excision Of GIST","department":"Surgical Gastroenterology"},{"name":"GS016","department":"Trauma and Emergency (General Surgery)"},{"name":"Tracheostomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Modified Radical Mastectomy With Breast Reconstruction","department":"Trauma and Emergency (General Surgery)"},{"name":"Thoracoscopic Excision Of Bronchogenic Cyst","department":"Trauma and Emergency (General Surgery)"},{"name":"Excision Of Bronchogenic Cyst","department":"Trauma and Emergency (General Surgery)"},{"name":"Intercostal Drainage Tube Insertion","department":"Trauma and Emergency (General Surgery)"},{"name":"Chest Wall Tumor Excision And Reconstruction","department":"Trauma and Emergency (General Surgery)"},{"name":"Tracheal Tumor Excision","department":"Trauma and Emergency (General Surgery)"},{"name":"Tracheal Stenosis- Resection With Anastomosis","department":"Trauma and Emergency (General Surgery)"},{"name":"Thoracoscopic Lung Nodule Excision","department":"Trauma and Emergency (General Surgery)"},{"name":"Thoracoscopic Mediastinal Lymph Node Biopsy","department":"Trauma and Emergency (General Surgery)"},{"name":"Thoracoscopic Pneumonectomy","department":"General / Unmapped"},{"name":"Thoracoscopic Segmental Resection Of Lung","department":"Trauma and Emergency (General Surgery)"},{"name":"Sleeve Lobectomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Whipples Procedure (Pancreaticoduodenectomy)","department":"Trauma and Emergency (General Surgery)"},{"name":"Open Hemicolectom","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic Low Anterior Resection/ (LAR)Anterior Resection (AR)","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic Hepatic Hydatid Cyst Excision","department":"Trauma and Emergency (General Surgery)"},{"name":"Inguinal Hernioplasty (Bilateral)","department":"Trauma and Emergency (General Surgery)"},{"name":"Femoral Hernioplasty","department":"Trauma and Emergency (General Surgery)"},{"name":"Exploration Of Sinus Under GA","department":"Trauma and Emergency (General Surgery)"},{"name":"Excision Of Anal Polyp","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic Orchiopexy","department":"Trauma and Emergency (General Surgery)"},{"name":"Open Varicocele Ligation","department":"Trauma and Emergency (General Surgery)"},{"name":"Laproscopic Varicocele Ligation","department":"Trauma and Emergency (General Surgery)"},{"name":"Open Pyelolithotomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic Pyelolithotomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Suprapubic Catheter Change","department":"Trauma and Emergency (General Surgery)"},{"name":"Suprapubic Cystolithotomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Ureterolithotomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Pyeloplasty","department":"Trauma and Emergency (General Surgery)"},{"name":"Percutaneous Nephrostomy (PCN)","department":"Trauma and Emergency (General Surgery)"},{"name":"Adrenalectomy (Unilateral)","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic Adrenalectomy (Unilateral)","department":"Trauma and Emergency (General Surgery)"},{"name":"DJ Stenting / RGP","department":"General / Unmapped"},{"name":"DJ Stent Removal","department":"Trauma and Emergency (General Surgery)"},{"name":"TURP (Transurethral Resection Of Prostate)","department":"Trauma and Emergency (General Surgery)"},{"name":"Prostate Biopsy","department":"Trauma and Emergency (General Surgery)"},{"name":"Trendelenburg Operation With Or Without Stripping","department":"Trauma and Emergency (General Surgery)"},{"name":"Multiple Perforator Ligation Under Local Anesthesia","department":"Trauma and Emergency (General Surgery)"},{"name":"AV Fistula For Dialysis","department":"Trauma and Emergency (General Surgery)"},{"name":"Soft Tissue Sarcoma Excision","department":"Trauma and Emergency (General Surgery)"},{"name":"Skin Grafting Under Local Anesthesia","department":"Trauma and Emergency (General Surgery)"},{"name":"Skin Grafting Under General Anesthesia","department":"Trauma and Emergency (General Surgery)"},{"name":"Excision And Flap Cover","department":"Trauma and Emergency (General Surgery)"},{"name":"Core Needle / Trucut Biopsy","department":"Trauma and Emergency (General Surgery)"},{"name":"Muscle Biopsy","department":"Trauma and Emergency (General Surgery)"},{"name":"Open Decortication","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic Hellers Myotomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic / Open Pancreatic Psuedocyst Drainage","department":"Trauma and Emergency (General Surgery)"},{"name":"Laparoscopic (TAPP/TEP) Hernia Repair","department":"Trauma and Emergency (General Surgery)"},{"name":"Stapler Hemorrhoidectomy","department":"Trauma and Emergency (General Surgery)"},{"name":"Open Pyploplasty","department":"Trauma and Emergency (General Surgery)"},{"name":"Varicose Vein Stripping","department":"Trauma and Emergency (General Surgery)"},{"name":"Amputations Through Arm/Forearm","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Amputations Through Hand/Foot","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Amputations Through Thigh/Leg","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Skin Coverage Groin FlapÃƒâ€š","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Soft Tissue Reconstructive Procedures Reconstruction Surgery Of The HandÃƒâ€š (for Post-traumatic & Congenital Anomalies / Deformities)","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Muscle And Tendon Transfers","department":"Trauma and Emergency (Orthopaedics)"},{"name":"CurettageÃƒâ€š","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Resection Reconstruction With Tumour Prosthesis","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Surgeries On Brachial Plexus Nerve Grafting","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Arthroscopic Surgery Shoulder - B) Rotator Cuff Repair","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Skeletal Traction Halo Traction / Distraction","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Tumour Surgery Resection Reconstruction With Tumour Prosthesis","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Arthroscopic Ligament Reconstruction- B) PCL Reconstruction","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Soft Tissue Release Operations Dupuytrens Soft Tissue Release","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Tumour Surgery CurettageÃƒâ€š","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Joint Replacements (Arthroplasty) Total Joint Replacement Of Small Joints Of Hand Or Foot","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Dressings, Debridement Patellectomy (Partial / Total)","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Dressings, Debridement Sloughectomy","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Dressings, Debridement Talectomy","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Dressings, Debridement Proximal Row CarpectomyÃ‚","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Dressings, Debridement FibulectomyÃ‚ Ã‚","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Joint Replacements (Arthroplasty) Revision Total Hip Replacement","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Joint Replacements (Arthroplasty) Complex Primary THA","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Open Reduction Of D.D.H. / C.D.K.","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Open Reduction Of DislocationÃƒâ€š of Large Joints","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Open Reduction Of DislocationÃƒâ€š of Small Joints","department":"Trauma and Emergency (Orthopaedics)"},{"name":"Abscess Drainage","department":"Urology"},{"name":"BMG Urethroplasty","department":"Urology"},{"name":"Buccal Mucosa Grafting For Hypospadias","department":"Urology"},{"name":"Change Of Suprapubic Cystostomy Tube","department":"Urology"},{"name":"Cystolithotomy","department":"Urology"},{"name":"Cystostomy","department":"Urology"},{"name":"DJ Removal Under LA","department":"Urology"},{"name":"Exploration Of Penis And Repair","department":"Urology"},{"name":"Meatotomy Under G.A","department":"Urology"},{"name":"Nephrostomy Tube Change","department":"Urology"},{"name":"Open Cystolithotomy","department":"Urology"},{"name":"Partial Panectomy","department":"Urology"},{"name":"Primary Reconstruction For Extrophy Of Bladder","department":"Urology"},{"name":"RADICAL NEPHRECTOMY","department":"Urology"},{"name":"Radical Partial Nephrectomy","department":"Urology"},{"name":"Urethroplasty For Penile Or Penoscrotal Type Hypospadias","department":"Urology"},{"name":"Urinary Diversion E.g. Cutaneous","department":"Urology"},{"name":"Vesico-vaginal Fistula Repair","department":"Urology"},{"name":"Laparoscopic Simple Nephrectomy","department":"Urology"},{"name":"Incision And Drainage Under GA","department":"Urology"},{"name":"TUR Biopsy","department":"Urology"},{"name":"URSL","department":"Urology"},{"name":"TURP (Transurethral Resection Of Prostate) - URO","department":"Urology"},{"name":"URETEROCELE INCISION AND STONE REMOVAL","department":"Urology"},{"name":"OPEN RADICAL NEPHRECTOMY","department":"Urology"},{"name":"LAPAROSCOPIC RADICAL NEPHRECTOMY","department":"Urology"},{"name":"PARTIAL NEPHRECTOMY - Urology","department":"Urology"},{"name":"END TO END URETHROPLASTY","department":"Urology"},{"name":"Testicular Biopsy -URO","department":"Urology"},{"name":"Anatrophic Nephrolithotomy - URO","department":"Urology"},{"name":"Augmentation Cystoplasty / Cystectomy - URO","department":"Urology"},{"name":"Ureteric Reimplantation - URO","department":"Urology"},{"name":"Ureterolithotomy - URO","department":"Urology"},{"name":"Laparoscopic Ureterolithotomy - URO","department":"Urology"},{"name":"Endopyelotomy - URO","department":"Urology"},{"name":"Percutaneous Nephrostomy (PCN) - URO","department":"Urology"},{"name":"Laparoscopic Nephrectomy - URO","department":"Urology"},{"name":"Nephrectomy - URO","department":"Urology"},{"name":"Adrenalectomy (Unilateral) - URO","department":"Urology"},{"name":"Adrenalectomy (Bilateral) - URO","department":"Urology"},{"name":"DJ Stenting / RGP - URO","department":"Urology"},{"name":"Prostate Biopsy - URO","department":"Urology"},{"name":"Inguinal/Iliac Lymph Node Dissection (Unilateral) - URO","department":"Urology"},{"name":"Inguinal/ Iliac Lymph Node Dissection (Bilateral) - URO","department":"Urology"},{"name":"Urethroplasty / Genitoplasty - URO","department":"Urology"},{"name":"NSV (Non Scalpel Vasectomy) - URO","department":"Urology"},{"name":"Calibration (Urethral Dilatation ) - URO","department":"Urology"},{"name":"AV Fistula For Dialysis - URO","department":"Urology"},{"name":"Dressing Large - URO","department":"Urology"},{"name":"Core Needle / Trucut Biopsy - URO","department":"Urology"},{"name":"PUC (Peruretheral Catheterisation ) - URO","department":"Urology"},{"name":"PUC Change - URO","department":"Urology"},{"name":"Exploratory Laparotomy - URO","department":"Urology"},{"name":"Orchiopexy - URO","department":"Urology"},{"name":"Circumcision - URO","department":"Urology"},{"name":"Hydrocele Repair - URO","department":"Urology"},{"name":"Orchidectomy - URO","department":"Urology"},{"name":"Open Pyelolithotomy - URO","department":"Urology"},{"name":"Suprapubic Catheterisation - URO","department":"Urology"},{"name":"Suprapubic Cystolithotomy - URO","department":"Urology"},{"name":"Suprapubic Prostatectomy (Frayes) - URO","department":"Urology"},{"name":"Open Uretero Lithotomy - URO","department":"Urology"},{"name":"Open Pyploplasty - URO","department":"Urology"},{"name":"Open Nephrostomy - URO","department":"Urology"},{"name":"Partial/Total Penectomy - URO","department":"Urology"},{"name":"Debridement Under General/spinal Anaesthesia - URO","department":"Urology"},{"name":"Incision And Drainage Under Local Anaesthesia - URO","department":"Urology"},{"name":"Incision And Drainage Under General Anaesthesia - URO","department":"Urology"},{"name":"Excisional Biopsy Of Benign Lump Under General Anaesthesia - URO","department":"Urology"},{"name":"USG Guided Drainage Procedure Under LA - URO","department":"Urology"},{"name":"Radical Prostatectomy","department":"Urology"},{"name":"Laproscopic Radical Cystectomy With Ileal Conduit","department":"Urology"},{"name":"DJ Stenting Under LA","department":"Urology"},{"name":"DJ Stenting Under Anaesthesia","department":"Urology"},{"name":"High Inguinal Orchidectomy","department":"Urology"},{"name":"Channel TURP","department":"Urology"},{"name":"TOTAL PENECTOMY","department":"Urology"},{"name":"Laparoscopic Ureterolysis","department":"Urology"},{"name":"Radical Nephroureterectomy With Bladder Cuff Removal","department":"Urology"},{"name":"Re-Look PCNL (Percutaneous Nephrolithotomy )","department":"Urology"},{"name":"Partial Cystectomy With Pelvic Lymphnode Dissection","department":"Urology"},{"name":"Bladder Diverticulectomy","department":"Urology"},{"name":"Endo Assessment","department":"Urology"},{"name":"LSCS (Lower Segment Caesarean Section) - Elective","department":"Obst. & Gynaecology"},{"name":"LSCS (Lower Segment Caesarean Section) - Emergency","department":"Obst. & Gynaecology"},{"name":"Postpartum Sterilization (PPS / Mini-Laparotomy)","department":"Obst. & Gynaecology"},{"name":"Total Abdominal Hysterectomy (TAH)","department":"Obst. & Gynaecology"},{"name":"Total Laparoscopic Hysterectomy (TLH)","department":"Obst. & Gynaecology"},{"name":"Vaginal Hysterectomy (NDVH)","department":"Obst. & Gynaecology"},{"name":"Manual Vacuum Aspiration (MVA)","department":"Obst. & Gynaecology"},{"name":"Episiotomy / Cervical / Perineal Tear Repair","department":"Obst. & Gynaecology"},{"name":"Laparoscopic Salpingectomy / Ectopic Pregnancy","department":"Obst. & Gynaecology"},{"name":"Laparoscopic Appendectomy","department":"General Surgery"},{"name":"Open Appendectomy","department":"General Surgery"},{"name":"Laparoscopic Cholecystectomy","department":"General Surgery"},{"name":"Open Cholecystectomy","department":"General Surgery"},{"name":"Lichtenstein Mesh Hernioplasty (Inguinal Hernia)","department":"General Surgery"},{"name":"Umbilical / Paraumbilical / Ventral Hernia Repair","department":"General Surgery"},{"name":"Modified Radical Mastectomy (MRM)","department":"General Surgery"},{"name":"Hemithyroidectomy / Total Thyroidectomy","department":"General Surgery"},{"name":"Hydrocelectomy (Jaboulay / Lord's Procedure)","department":"General Surgery"},{"name":"Incision & Drainage (I&D) of Abscess","department":"General Surgery"},{"name":"Fistulotomy / Fistulectomy / Haemorrhoidectomy","department":"General Surgery"},{"name":"AV Fistula Creation (Radiocephalic / Brachiocephalic)","department":"General Surgery"},{"name":"Open Reduction & Internal Fixation (ORIF) - Upper Limb","department":"Orthopaedics"},{"name":"Open Reduction & Internal Fixation (ORIF) - Lower Limb","department":"Orthopaedics"},{"name":"Total Knee Replacement (TKR)","department":"Orthopaedics"},{"name":"Total Hip Replacement (THR)","department":"Orthopaedics"},{"name":"Hemiarthroplasty (Bipolar / Austin Moore)","department":"Orthopaedics"},{"name":"Closed Reduction & K-Wire Fixation / POP Cast","department":"Orthopaedics"},{"name":"Implant Removal","department":"Orthopaedics"},{"name":"Knee Arthroscopy (ACL Reconstruction / Meniscectomy)","department":"Orthopaedics"},{"name":"Shoulder Arthroscopy / Rotator Cuff Repair","department":"Orthopaedics"},{"name":"Adenotonsillectomy / Tonsillectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Functional Endoscopic Sinus Surgery (FESS)","department":"Otorhinolaryngology (ENT)"},{"name":"Tympanoplasty / Mastoidectomy","department":"Otorhinolaryngology (ENT)"},{"name":"Microlaryngeal Surgery (MLS) / Direct Laryngoscopy","department":"Otorhinolaryngology (ENT)"},{"name":"Tracheostomy (Elective / Emergency)","department":"Otorhinolaryngology (ENT)"},{"name":"Phacoemulsification with IOL Implantation","department":"Ophthalmology"},{"name":"Small Incision Cataract Surgery (SICS) with IOL","department":"Ophthalmology"},{"name":"Trabeculectomy","department":"Ophthalmology"},{"name":"Pterygium Excision with Conjunctival Autograft","department":"Ophthalmology"},{"name":"Dacryocystorhinostomy (DCR)","department":"Ophthalmology"},{"name":"Ureterorenoscopy (URSL) / PCNL","department":"Urology"},{"name":"Transurethral Resection of Prostate (TURP)","department":"Urology"},{"name":"Transurethral Resection of Bladder Tumour (TURBT)","department":"Urology"},{"name":"DJ Stenting / Cystoscopy","department":"Urology"},{"name":"Circumcision","department":"Urology"},{"name":"Escharotomy / Fasciotomy","department":"Burns and Plastic Surgery"},{"name":"Split Thickness Skin Grafting (SSG)","department":"Burns and Plastic Surgery"},{"name":"Cleft Lip / Cleft Palate Repair","department":"Burns and Plastic Surgery"},{"name":"Tendon Repair (Flexor / Extensor)","department":"Burns and Plastic Surgery"},{"name":"Contracture Release with Grafting / Flap","department":"Burns and Plastic Surgery"},{"name":"Craniotomy for Evacuation of EDH / SDH / ICH","department":"Neuro- Surgery"},{"name":"Burr Hole Evacuation for Chronic SDH","department":"Neuro- Surgery"},{"name":"Decompressive Craniectomy","department":"Neuro- Surgery"},{"name":"Craniotomy & Excision of Brain Tumour","department":"Neuro- Surgery"},{"name":"Spinal Instrumentation & Fusion","department":"Neuro- Surgery"},{"name":"ORIF Mandible / Maxilla / Zygomatic Complex Fracture","department":"Dentistry"},{"name":"Intermaxillary Fixation (IMF)","department":"Dentistry"},{"name":"Full Mouth Rehabilitation / Multiple Dental Extractions under GA","department":"Dentistry"},{"name":"Central Venous Catheter (CVC) / Chemoport / Dialysis Catheter Insertion","department":"Anaesthesiology And Critical Care"},{"name":"Percutaneous Tracheostomy","department":"Anaesthesiology And Critical Care"},{"name":"Upper GI Endoscopy / Colonoscopy under Sedation","department":"Anaesthesiology And Critical Care"},{"name":"Interventional Radiology / Cath Lab Procedure","department":"Anaesthesiology And Critical Care"}]};
+    const COMORBIDS = ['Nil','T2DM','SHTN','Asthma','Anaemia','Seizure Disorder','Hypothyroidism','Hyperthyroidism','CKD','CAD','CLD','COPD','AKI','Obesity/OSA','GERD'];
+    const ANALGS = ['Nil','IV Paracetamol','IV NSAID','IV Opioid','IV Multimodal','Regional Block','Local Infiltration','Epidural Infusion','IV PCA'];
+    const COMPS = ['Nil','Hypotension','Bradycardia','Desaturation','Bronchospasm','Laryngospasm','Difficult Intubation','High Spinal','PDPH','PONV'];
+    const POSTOP_PLANS = ['Routine Monitoring','Extubated on table & Routine Monitoring','Post op Elective Ventilation in PACU / ICU'];
+    const PAIN_SCORES = ['0','1','2','3','4','5','6','7','8','9','10','Not Assessed'];
+
+    const getLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+    const setLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    let session = getLS("lb_session", null);
+    let basicGuest = getLS("lb_basic_guest", false);
+    let appConfig = getLS("lb_app_config", { premiumPrice: "499", upiId: "", upiLink: "", qrImageUrl: "", adminContactNote: "" });
+    let stagedUploads = [], curLinks = [], ddIndex = -1, ddMatches = [];
+    let pendingQueue = getLS("lb_upload_queue", []);
+    let isFlushingQueue = false;
+
+    const MEDIA_DB_NAME = "LogbookMediaDB";
+    const MEDIA_STORE = "thumbs";
+    const memThumbCache = new Map();
+
+    function openMediaDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(MEDIA_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(MEDIA_STORE)) db.createObjectStore(MEDIA_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function saveMediaThumb(key, dataUrl) {
+      if (!key || !dataUrl) return;
+      memThumbCache.set(key, dataUrl);
+      const db = await openMediaDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(MEDIA_STORE, "readwrite");
+        tx.objectStore(MEDIA_STORE).put(dataUrl, key);
+      } catch {}
+    }
+
+    async function loadMediaThumb(key) {
+      if (!key) return "";
+      if (memThumbCache.has(key)) return memThumbCache.get(key);
+      const db = await openMediaDB();
+      if (!db) return "";
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(MEDIA_STORE, "readonly");
+          const req = tx.objectStore(MEDIA_STORE).get(key);
+          req.onsuccess = () => {
+            const v = req.result || "";
+            if (v) memThumbCache.set(key, v);
+            resolve(v);
+          };
+          req.onerror = () => resolve("");
+        } catch { resolve(""); }
+      });
+    }
+
+
+    function queueKey() { return "lb_upload_queue_" + (session?.user?.userId || "local_basic"); }
+    function getQueue() { return getLS(queueKey(), []); }
+    function setQueue(q) { setLS(queueKey(), q); updateUI(); }
+
+    function updateNetBadge() {
+      const nb = document.getElementById("netBadge");
+      if (!nb) return;
+      const online = navigator.onLine !== false;
+      const qLen = getQueue().length;
+      if (!online) {
+        nb.innerHTML = `<i class="ui-ico"></i> Offline${qLen ? ` (${qLen})` : ""}`;
+        nb.style.background = "rgba(180,83,9,0.85)";
+      } else {
+        nb.innerHTML = qLen
+          ? `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 16 12 10"/><polyline points="9 13 12 10 15 13"/></svg> Queue (${qLen})`
+          : `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg> Cloud Ready`;
+        nb.style.background = "rgba(15,23,42,0.22)";
+      }
+    }
+
+    function setLiveStatus(target, show, text) {
+      const map = {
+        login: ["loginLiveStatus", "loginLiveText"],
+        prem: ["premLiveStatus", "premLiveText"],
+        app: ["appLiveBanner", "appLiveText"]
+      };
+      const pair = map[target]; if (!pair) return;
+      document.getElementById(pair[0]).style.display = show ? "flex" : "none";
+      if (text) document.getElementById(pair[1]).textContent = text;
+    }
+
+    function getApiUrl() {
+      const raw = String(BACKEND_CONFIG.appsScriptUrl || "").trim();
+      if (!raw || raw.includes("AKfycby9M9Pn3Df47JQwCTiyzWmchSodVosnqCFui6l7IzheLE-Z00rQx2SKX9q8gCa6kI3TNA")) return "";
+      if (raw.includes("/macros/library/")) return "";
+      try {
+        const parsed = new URL(raw);
+        const isGoogleScript = parsed.protocol === "https:" &&
+          (parsed.hostname === "script.google.com" || parsed.hostname === "script.googleusercontent.com");
+        if (!isGoogleScript) return "";
+        if (!/\/macros\/s\/[^/]+/.test(parsed.pathname)) return "";
+        return parsed.origin + parsed.pathname;
+      } catch (e) {
+        return "";
+      }
+    }
+    function currentPlan() { return session?.user?.effectivePlan || "basic"; }
+    function isAdmin() { return session?.user?.role === "admin"; }
+    function caseKey() { return "lb_cases_" + (session?.user?.userId || "local_basic"); }
+    function getCases() { return getLS(caseKey(), []); }
+    function setCases(a) { setLS(caseKey(), a); updateUI(); }
+
+    function openPremiumOverlay() {
+      applyConfigUI();
+      document.getElementById("premMsg").textContent = "";
+      document.getElementById("premiumOverlay").style.display = "flex";
+    }
+    function closePremiumOverlay() {
+      setLiveStatus("prem", false);
+      document.getElementById("premiumOverlay").style.display = "none";
+    }
+    function toggleIssueBox() {
+      const b = document.getElementById("issueBox");
+      b.style.display = b.style.display === "block" ? "none" : "block";
+    }
+
+    function applyConfigUI() {
+      document.getElementById("premPriceDisplay").textContent = "₹" + (appConfig.premiumPrice || "499");
+      const qr = document.getElementById("premQrImg");
+      if (appConfig.qrImageUrl) { qr.src = appConfig.qrImageUrl; qr.style.display = "block"; } else qr.style.display = "none";
+      const parts = [];
+      if (appConfig.upiId) parts.push(`UPI: <b>${appConfig.upiId}</b>`);
+      if (appConfig.upiLink) parts.push(`<a href="${appConfig.upiLink}" target="_blank" style="color:var(--acc);font-weight:700">Open Payment Link</a>`);
+      if (appConfig.adminContactNote) parts.push(appConfig.adminContactNote);
+      document.getElementById("premPayLinkWrap").innerHTML = parts.join(" · ");
+    }
+
+    function continueBasic() {
+      basicGuest = true; setLS("lb_basic_guest", true);
+      document.getElementById("startGate").style.display = "none";
+      updateUI(); showTab("tabLogger");
+    }
+
+    function handleHeaderAction() {
+      if (session?.token) {
+        session = null; basicGuest = false;
+        localStorage.removeItem("lb_session"); localStorage.removeItem("lb_basic_guest");
+      }
+      updateUI();
+      document.getElementById("startGate").style.display = "flex";
+    }
+
+    async function apiPost(payload) {
+      const url = getApiUrl();
+      if (!url) {
+        const isLib = String(BACKEND_CONFIG.appsScriptUrl || "").includes("/macros/library/") ||
+          String(BACKEND_CONFIG.libraryReferenceUrl || "").includes("/macros/library/");
+        throw new Error(
+          isLib
+            ? "You pasted a Google Apps Script Library URL (/macros/library/), which cannot receive HTTP requests. Deploy as a Web App and paste the /exec URL into BACKEND_CONFIG.appsScriptUrl."
+            : "Backend URL not configured in index.html. Paste your deployed https://script.google.com/macros/s/.../exec URL into BACKEND_CONFIG.appsScriptUrl."
+        );
+      }
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      return res.json();
+    }
+    async function apiGet(params) {
+      const url = getApiUrl();
+      if (!url) {
+        const isLib = String(BACKEND_CONFIG.appsScriptUrl || "").includes("/macros/library/") ||
+          String(BACKEND_CONFIG.libraryReferenceUrl || "").includes("/macros/library/");
+        throw new Error(
+          isLib
+            ? "You pasted a Google Apps Script Library URL (/macros/library/), which cannot receive HTTP requests. Deploy as a Web App and paste the /exec URL into BACKEND_CONFIG.appsScriptUrl."
+            : "Backend URL not configured in index.html. Paste your deployed https://script.google.com/macros/s/.../exec URL into BACKEND_CONFIG.appsScriptUrl."
+        );
+      }
+      const res = await fetch(`${url}?${new URLSearchParams(params).toString()}`);
+      return res.json();
+    }
+
+    async function doSignIn() {
+      const userId = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const msg = document.getElementById("gateMsg"); msg.textContent = "";
+      if (!userId || !password) { msg.textContent = "Enter User ID and Password."; return; }
+      const btn = document.getElementById("btnSignIn"); btn.disabled = true;
+      setLiveStatus("login", true, "Logging in & verifying user...");
+      try {
+        const res = await apiPost({ action: "login", userId, password });
+        if (res.status !== "success") { msg.textContent = res.message || "Invalid credentials."; return; }
+        setLiveStatus("login", true, "Session verified. Loading workspace...");
+        session = { token: res.token, user: res.user };
+        if (res.config) { appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI(); }
+        setLS("lb_session", session); setLS("lb_basic_guest", false);
+        document.getElementById("startGate").style.display = "none";
+        updateUI();
+        if (isAdmin()) { showTab("tabAdmin"); await loadAdminData(); }
+        else { showTab("tabLogger"); if (currentPlan() !== "basic") await pullUserDrive(true); }
+      } catch (e) { msg.textContent = e.message || "Network error."; }
+      finally { btn.disabled = false; setLiveStatus("login", false); }
+    }
+
+    async function doRegisterPremium() {
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const loginId = document.getElementById("regLoginId").value.trim();
+      const password = document.getElementById("regPass").value;
+      const utr = document.getElementById("regUtr").value.trim();
+      const msg = document.getElementById("premMsg"); msg.textContent = "";
+      if (!name || !email || !loginId || !password || !utr) { msg.style.color="#b91c1c"; msg.textContent="Fill all required (*) fields including UTR."; return; }
+      const btn = document.getElementById("btnSendPremium"); btn.disabled = true;
+      setLiveStatus("prem", true, "Creating account & sending UTR request to admin...");
+      try {
+        const res = await apiPost({ action: "register", name, email, loginId, password, utr, amount: appConfig.premiumPrice || "499" });
+        if (res.status !== "success") { msg.style.color="#b91c1c"; msg.textContent = res.message || "Failed."; return; }
+        msg.style.color = "#059669";
+        msg.textContent = res.message || "Request sent for admin approval.";
+        document.getElementById("loginId").value = loginId;
+      } catch (e) { msg.style.color="#b91c1c"; msg.textContent = e.message || "Network error."; }
+      finally { btn.disabled = false; setLiveStatus("prem", false); }
+    }
+
+    async function sendIssueToAdmin() {
+      setLiveStatus("login", true, "Notifying admin...");
+      try {
+        const res = await apiPost({ action: "notifyIssue", userId: document.getElementById("issueId").value.trim(), message: document.getElementById("issueMsg").value.trim() });
+        document.getElementById("gateMsg").style.color = "#059669";
+        document.getElementById("gateMsg").textContent = res.message || "Admin notified.";
+      } catch (e) { document.getElementById("gateMsg").style.color = "#b91c1c"; document.getElementById("gateMsg").textContent = e.message; }
+      finally { setLiveStatus("login", false); }
+    }
+
+    function makePills(id, name, arr, type, def) {
+      document.getElementById(id).innerHTML = arr.map(v => `<label class="pill-lbl ${name}"><input type="${type}" name="${name}" value="${v}" ${v===def?'checked':''}><span class="pill-sp">${v}</span></label>`).join("");
+    }
+    function renderAsaPills(sel) {
+      const isEmerg = document.getElementById("cPrio").value === "Emergency";
+      const list = isEmerg ? ['I E','II E','III E','IV E','V E'] : ['I','II','III','IV','V'];
+      const chosen = list.includes(sel) ? sel : list[0];
+      makePills("asaPills", "asa", list, "radio", chosen);
+    }
+    function checkAirway() {
+      const v = document.getElementById("cTech").value.toUpperCase();
+      document.getElementById("airwayBox").style.display = /GA|GENERAL|ETT|LMA|SGA|TIVA|DLT/.test(v) ? "block" : "none";
+    }
+    function addCustom(type) {
+      const val = prompt("Enter custom value:"); if (!val || !val.trim()) return;
+      const clean = val.trim();
+      const map = { hosp:"hospList", spec:"deptList", diag:"diagList", tech:"techList" };
+      const dl = document.getElementById(map[type]);
+      if (dl) dl.insertAdjacentHTML("beforeend", `<option value="${clean}">`);
+      const inp = { hosp:"cHosp", spec:"cSpec", diag:"cDiag", proc:"cProc", tech:"cTech" }[type];
+      if (inp) document.getElementById(inp).value = clean;
+      if (type === "tech") checkAirway();
+    }
+
+    function initMasterData() {
+      document.getElementById("deptList").innerHTML = MASTER_DATA.departments.map(d => `<option value="${cleanText(d)}"></option>`).join("");
+      document.getElementById("techList").innerHTML = MASTER_DATA.anaesthesia_types.map(t => `<option value="${cleanText(t.description)}"></option>`).join("");
+      renderAsaPills("I");
+      makePills("comorbidPills","comorbid",COMORBIDS,"checkbox","Nil");
+      makePills("analgPills","analgesia",ANALGS,"checkbox","Nil");
+      makePills("compPills","comp",COMPS,"checkbox","Nil");
+      makePills("postOpPlanPills","postOpPlan",POSTOP_PLANS,"radio","Extubated on table & Routine Monitoring");
+      makePills("painScorePills","painScore",PAIN_SCORES,"radio","0");
+    }
+
+    function renderProcDropdown() {
+      const input = document.getElementById("cProc"), dd = document.getElementById("procDropdown");
+      const q = input.value.trim().toLowerCase(), spec = document.getElementById("cSpec").value.trim().toLowerCase();
+      const scored = MASTER_DATA.operations.map(o => ({ name: cleanText(o.name), dept: cleanText(o.department) }))
+        .filter(o => !q || o.name.toLowerCase().includes(q) || o.dept.toLowerCase().includes(q))
+        .sort((a, b) => ((spec && a.dept.toLowerCase().includes(spec) ? -1 : 0) - (spec && b.dept.toLowerCase().includes(spec) ? -1 : 0)) || a.name.localeCompare(b.name));
+      ddMatches = scored.slice(0, 40); ddIndex = -1;
+      if (!ddMatches.length) { dd.style.display = "none"; return; }
+      dd.innerHTML = ddMatches.map((m, i) => `<div class="suggest-item" data-pick="${i}"><span>${m.name}</span><span class="suggest-meta">${m.dept}</span></div>`).join("");
+      dd.style.display = "block";
+    }
+    function pickProc(i) {
+      const item = ddMatches[i]; if (!item) return;
+      document.getElementById("cProc").value = item.name;
+      if (!document.getElementById("cSpec").value.trim()) document.getElementById("cSpec").value = item.dept;
+      document.getElementById("procDropdown").style.display = "none";
+    }
+
+    async function compressImageFile(file, maxW = 1280, quality = 0.72) {
+      const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+      if (file.type === "application/pdf") return { name: file.name, mimeType: "application/pdf", base64: dataUrl };
+      const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
+      const scale = Math.min(1, maxW / (img.width || maxW));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round((img.width || maxW) * scale); cv.height = Math.round((img.height || maxW) * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      return { name: file.name.replace(/\.[^.]+$/, ".jpg"), mimeType: "image/jpeg", base64: cv.toDataURL("image/jpeg", quality) };
+    }
+
+    async function handleFileSelection() {
+      if (currentPlan() === "basic") { alert("Uploads are disabled for Basic users."); document.getElementById("cFiles").value = ""; return; }
+      const files = Array.from(document.getElementById("cFiles").files || []);
+      stagedUploads = [];
+      setLiveStatus("app", true, `Compressing ${files.length} file(s)...`);
+      for (const f of files) stagedUploads.push(await compressImageFile(f));
+      setLiveStatus("app", false);
+      document.getElementById("fileInfo").textContent = `${stagedUploads.length} file(s) compressed & ready.`;
+    }
+
+    function openImgModal(src, driveUrl) {
+      const modal = document.getElementById("imgModal");
+      const img = document.getElementById("imgModalSrc");
+      const dl = document.getElementById("imgModalDrive");
+      let frame = document.getElementById("imgModalFrame");
+      let note = document.getElementById("imgModalNote");
+      if (frame) frame.style.display = "none";
+      if (!note) {
+        note = document.createElement("div");
+        note.id = "imgModalNote";
+        note.style.cssText = "color:#e2e8f0;font-size:0.9rem;text-align:center;padding:18px;max-width:420px;display:none;";
+        img.parentNode.insertBefore(note, img.nextSibling);
+      }
+
+      const raw = String(src || "");
+      if (raw.startsWith("data:image/") || raw.startsWith("blob:")) {
+        img.src = raw;
+        img.style.display = "block";
+        img.style.maxHeight = "82vh";
+        img.style.width = "auto";
+        note.style.display = "none";
+      } else if (raw.startsWith("data:application/pdf")) {
+        if (!frame) {
+          frame = document.createElement("iframe");
+          frame.id = "imgModalFrame";
+          frame.style.cssText = "width:100%;max-width:760px;height:78vh;border:none;border-radius:10px;background:#fff;";
+          img.parentNode.insertBefore(frame, img.nextSibling);
+        }
+        img.style.display = "none";
+        frame.src = raw;
+        frame.style.display = "block";
+        note.style.display = "none";
+      } else {
+        img.style.display = "none";
+        note.textContent = "Preview thumbnail is not cached on this device. Tap Open in Cloud to view the file.";
+        note.style.display = "block";
+      }
+
+      if (driveUrl) { dl.href = driveUrl; dl.style.display = "inline-flex"; } else dl.style.display = "none";
+      modal.style.display = "flex";
+    }
+
+    async function saveCase() {
+      const proc = document.getElementById("cProc").value.trim();
+      if (!proc) return alert("Enter surgical procedure.");
+      const plan = currentPlan(), editId = document.getElementById("editId").value, cases = getCases();
+      if (plan === "basic" && !editId && cases.length >= BASIC_LIMIT) {
+        openPremiumOverlay(); return alert(`Basic limit (${BASIC_LIMIT} cases) reached.`);
+      }
+      const links = [...curLinks];
+      const caseId = editId || ("C" + Date.now());
+      if (plan !== "basic" && stagedUploads.length) {
+        const q = getQueue();
+        for (let i = 0; i < stagedUploads.length; i++) {
+          const item = stagedUploads[i];
+          setLiveStatus("app", true, `Uploading OT sheet ${i+1} of ${stagedUploads.length} to cloud...`);
+          try {
+            if (navigator.onLine === false) throw new Error("Offline");
+            const up = await apiPost({ action: "uploadFile", token: session.token, fileName: item.name, mimeType: item.mimeType, base64Data: item.base64 });
+            if (up.status !== "success") throw new Error(up.message || "Upload failed");
+            links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: up.viewUrl || "", fileId: up.fileId || "", thumb: item.base64 || "" });
+          } catch {
+            const qId = "Q_" + Date.now() + "_" + i;
+            q.push({ type: "uploadFile", qId, caseId, linkIndex: links.length, fileName: item.name, mimeType: item.mimeType || "image/jpeg", base64Data: item.base64 });
+            links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: "", fileId: "", thumb: item.base64 || "", queued: true });
+          }
+        }
+        setQueue(q);
+      }
+      const getChk = (name, othId) => {
+        const arr = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value);
+        const o = document.getElementById(othId)?.value.trim(); if (o) arr.push(o);
+        return arr.join(", ") || "Nil";
+      };
+      const tech = document.getElementById("cTech").value.trim() || "GA";
+      const isAir = /GA|GENERAL|ETT|LMA|SGA|TIVA|DLT/.test(tech.toUpperCase());
+      const rec = {
+        id: caseId, date: document.getElementById("cDate").value,
+        hosp: document.getElementById("cHosp").value.trim() || "N/A", patId: document.getElementById("cPatId").value.trim() || "N/A",
+        age: document.getElementById("cAge").value.trim() || "N/A", sex: document.getElementById("cSex").value,
+        prio: document.getElementById("cPrio").value, sup: document.getElementById("cSup").value,
+        spec: document.getElementById("cSpec").value.trim() || "General Surgery",
+        diag: document.getElementById("cDiag").value.trim() || "N/A", proc,
+        comorbid: getChk("comorbid", "cComOther"), asa: document.querySelector('input[name="asa"]:checked')?.value || "I",
+        tech, airway: isAir ? `MMS: ${document.getElementById("cMMS").value} | CL: ${document.getElementById("cCL").value} | ${document.getElementById("cAirNotes").value.trim()}` : "N/A",
+        analg: getChk("analgesia", "cAnalgOther"), diff: document.getElementById("cDiff").value.trim() || "Nil",
+        comp: getChk("comp", "cCompOther"),
+        postOpPlan: (document.querySelector('input[name="postOpPlan"]:checked')?.value || "Routine Monitoring") + (document.getElementById("cPostOpPlanOther").value.trim() ? ` (${document.getElementById("cPostOpPlanOther").value.trim()})` : ""),
+        painScore: document.querySelector('input[name="painScore"]:checked')?.value || "0",
+        links
+      };
+      const idx = cases.findIndex(x => x.id === rec.id);
+      if (idx >= 0) cases[idx] = rec; else cases.unshift(rec);
+      setCases(cases);
+      if (plan !== "basic" && session?.token) await pushUserDrive(true);
+      setLiveStatus("app", false);
+      resetForm(); showTab("tabLedger");
+    }
+
+    function resetForm() {
+      document.getElementById("editId").value = ""; curLinks = []; stagedUploads = [];
+      document.getElementById("formTitle").style.display = "none"; document.getElementById("cancelBtn").style.display = "none";
+      document.getElementById("currFiles").innerHTML = ""; document.getElementById("fileInfo").textContent = "";
+      ["cHosp","cPatId","cAge","cSpec","cDiag","cProc","cComOther","cTech","cAirNotes","cAnalgOther","cDiff","cCompOther","cPostOpPlanOther","cFiles"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
+      initMasterData(); checkAirway();
+    }
+
+    function editCase(id) {
+      const c = getCases().find(x => x.id === id); if (!c) return;
+      document.getElementById("editId").value = c.id;
+      document.getElementById("formTitle").textContent = "Edit Case"; document.getElementById("formTitle").style.display = "block";
+      document.getElementById("cancelBtn").style.display = "block";
+      document.getElementById("cDate").value = c.date; document.getElementById("cHosp").value = c.hosp || "";
+      document.getElementById("cPatId").value = c.patId || ""; document.getElementById("cAge").value = c.age || "";
+      document.getElementById("cSex").value = c.sex || "Male"; document.getElementById("cPrio").value = c.prio || "Elective";
+      document.getElementById("cSup").value = c.sup || "No Supervision"; document.getElementById("cSpec").value = c.spec || "";
+      document.getElementById("cDiag").value = c.diag || ""; document.getElementById("cProc").value = c.proc || "";
+      document.getElementById("cTech").value = c.tech || ""; document.getElementById("cDiff").value = c.diff || "";
+      curLinks = c.links || [];
+      document.getElementById("currFiles").innerHTML = curLinks.length ? `${curLinks.length} file(s) attached.` : "";
+      checkAirway(); showTab("tabLogger");
+    }
+
+    function renderLedger() {
+      const plan = currentPlan(), isBasic = plan === "basic";
+      const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
+      const rows = getCases().filter(c => !q || JSON.stringify(c).toLowerCase().includes(q));
+      const box = document.getElementById("ledgerList");
+      if (!rows.length) { box.innerHTML = "<p style='color:var(--muted);text-align:center;padding:24px'>No cases logged.</p>"; return; }
+      box.innerHTML = rows.map((c, ci) => {
+        const links = c.links || [];
+        const synced = links.filter(l => l.url).length;
+        const queuedCount = links.filter(l => l.queued || (!l.url && l.thumb)).length;
+        const dbQueued = getQueue().some(q => q.type === "syncDatabase");
+        const syncBadge = isBasic ? "" : (queuedCount || dbQueued
+          ? `<span class="badge-queue" data-sync-now="1"><i class="ui-ico"></i> Queued for Cloud (${links.length - queuedCount}/${links.length})</span>`
+          : (links.length
+              ? (synced === links.length ? `<span class="badge-ok"><i class="ui-ico-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Local Only (${synced}/${links.length})</span>`)
+              : `<span class="badge-ok">Cloud Ready</span>`));
+        const mediaHtml = isBasic ? "" : links.map((l, i) => {
+          const isPdf = l.mimeType === "application/pdf" || String(l.name || "").toLowerCase().endsWith(".pdf");
+          const thumb = String(l.thumb || "");
+          const hasImgThumb = thumb.startsWith("data:image/") || thumb.startsWith("blob:");
+          const hasPdfData = thumb.startsWith("data:application/pdf");
+          const previewBtn = hasImgThumb
+            ? `<img src="${thumb}" class="thumb-img" data-preview="${ci}:${i}" alt="Attachment preview">`
+            : (hasPdfData || isPdf
+                ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="ui-ico"></i> Expand PDF ${i+1}</button>`
+                : "");
+          return `
+            ${previewBtn}
+            ${l.url ? `<a href="${l.url}" target="_blank" class="mini-btn" style="background:#0d9488;color:#fff;border:none"><i class="ui-ico"></i> Cloud ${i+1}</a>` : ""}
+          `;
+        }).join("");
+        return `<div class="case-item">
+          <div class="lbl-row"><b>${c.date} · ${c.proc}</b><span><span class="mini-btn">${c.prio}</span> <span class="mini-btn">ASA ${c.asa}</span></span></div>
+          <div style="font-size:0.8rem;color:var(--muted)">${c.hosp} · ${c.spec} · ${c.sup}</div>
+          <div class="d-box">
+            <div><b>Diagnosis:</b> ${c.diag} | <b>Technique:</b> ${c.tech}</div>
+            <div><b>Comorbidities:</b> ${c.comorbid} | <b>Analgesia:</b> ${c.analg}</div>
+            ${c.airway && c.airway !== "N/A" ? `<div><b>Airway:</b> ${c.airway}</div>` : ""}
+            <div><b>Diff/Notes:</b> ${c.diff} | <b>Complications:</b> ${c.comp}</div>
+            <div><b>Post-op:</b> ${c.postOpPlan} | <b>NRS:</b> ${c.painScore}</div>
+          </div>
+          ${syncBadge ? `<div style="margin:4px 0">${syncBadge}</div>` : ""}
+          ${mediaHtml ? `<div class="thumb-row">${mediaHtml}</div>` : ""}
+          <button type="button" class="mini-btn" data-edit="${c.id}"><i class="ui-ico"></i> Edit</button>
+          <button type="button" class="mini-btn" style="background:#fee2e2;color:#dc2626;border-color:#fecaca" data-del="${c.id}"><i class="ui-ico"></i></button>
+        </div>`;
+      }).join("");
+      window._ledgerRows = rows;
+      rows.forEach((c, ci) => {
+        (c.links || []).forEach((l, fi) => {
+          if (!l.thumb && l.mediaKey) {
+            loadMediaThumb(l.mediaKey).then(dataUrl => {
+              if (!dataUrl) return;
+              l.thumb = dataUrl;
+              const img = box.querySelector(`img[data-preview="${ci}:${fi}"]`);
+              if (img) img.src = dataUrl;
+            });
+          }
+        });
+      });
+    }
+
+    function exportCSV() {
+      const cases = getCases(), q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [["Date","Hospital","PatId","Age","Sex","Priority","Supervision","Specialty","Diagnosis","Procedure","Comorbidities","ASA","Technique","Airway","Analgesia","DiffNotes","Complications","PostOpPlan","PainScore","DriveLinks"].map(q).join(",")];
+      cases.forEach(c => lines.push([c.date,c.hosp,c.patId,c.age,c.sex,c.prio,c.sup,c.spec,c.diag,c.proc,c.comorbid,c.asa,c.tech,c.airway,c.analg,c.diff,c.comp,c.postOpPlan,c.painScore,(c.links||[]).map(l=>l.url).filter(Boolean).join(" | ")].map(q).join(",")));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Logbook_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    }
+
+    async function pushUserDrive(silent = false) {
+      if (currentPlan() === "basic") return openPremiumOverlay();
+      setLiveStatus("app", true, "Syncing your logbook to cloud...");
+      try {
+        if (navigator.onLine === false) throw new Error("Offline");
+        const res = await apiPost({ action: "syncDatabase", token: session.token, allCases: getCases() });
+        if (res.status !== "success") throw new Error(res.message || "Sync failed");
+        const q = getQueue().filter(x => x.type !== "syncDatabase");
+        setQueue(q);
+        if (!silent) alert(res.message || "Synced to cloud.");
+        renderLedger();
+      } catch (e) {
+        const q = getQueue();
+        if (!q.some(x => x.type === "syncDatabase")) {
+          q.push({ type: "syncDatabase", qId: "Q_DB_" + Date.now() });
+          setQueue(q);
+        }
+        if (!silent) alert("Saved offline. Will auto-sync to cloud when connection returns.");
+      } finally { setLiveStatus("app", false); }
+    }
+
+    async function flushUploadQueue(silent = true) {
+      if (isFlushingQueue || currentPlan() === "basic" || !session?.token || !getApiUrl()) return;
+      if (navigator.onLine === false) { updateNetBadge(); return; }
+      let q = getQueue();
+      if (!q.length) { updateNetBadge(); return; }
+      isFlushingQueue = true;
+      let changed = false;
+      try {
+        const remaining = [];
+        for (let i = 0; i < q.length; i++) {
+          const job = q[i];
+          if (job.type === "uploadFile") {
+            setLiveStatus("app", true, `Uploading queued file ${i + 1} of ${q.length}...`);
+            try {
+              const up = await apiPost({ action: "uploadFile", token: session.token, fileName: job.fileName, mimeType: job.mimeType, base64Data: job.base64Data });
+              if (up.status === "success" && up.viewUrl) {
+                const cases = getCases();
+                const c = cases.find(x => x.id === job.caseId);
+                if (c && Array.isArray(c.links)) {
+                  const targetLink = c.links[job.linkIndex] || c.links.find(l => l.name === job.fileName && !l.url);
+                  if (targetLink) {
+                    targetLink.url = up.viewUrl;
+                    targetLink.fileId = up.fileId || "";
+                    targetLink.queued = false;
+                    setLS(caseKey(), cases);
+                  }
+                }
+                changed = true;
+              } else {
+                remaining.push(job);
+              }
+            } catch {
+              remaining.push(job);
+            }
+          } else {
+            remaining.push(job);
+          }
+        }
+        const hasDbJob = remaining.some(x => x.type === "syncDatabase");
+        const finalQueue = remaining.filter(x => x.type !== "syncDatabase");
+        if (changed || hasDbJob) {
+          setLiveStatus("app", true, "Syncing queued logbook to cloud...");
+          try {
+            const dbRes = await apiPost({ action: "syncDatabase", token: session.token, allCases: getCases() });
+            if (dbRes.status !== "success") finalQueue.push({ type: "syncDatabase", qId: "Q_DB_" + Date.now() });
+          } catch {
+            finalQueue.push({ type: "syncDatabase", qId: "Q_DB_" + Date.now() });
+          }
+        }
+        setQueue(finalQueue);
+        renderLedger();
+        if (!silent) alert(finalQueue.length ? `${finalQueue.length} item(s) still queued.` : "Cloud queue synced.");
+      } finally {
+        isFlushingQueue = false;
+        setLiveStatus("app", false);
+        updateNetBadge();
+      }
+    }
+
+    async function pullUserDrive(silent = false) {
+      if (currentPlan() === "basic") return openPremiumOverlay();
+      setLiveStatus("app", true, "Pulling your logbook from cloud...");
+      try {
+        const res = await apiGet({ action: "pull", token: session.token });
+        if (res.status !== "success") return;
+        const localMap = new Map(); getCases().forEach(c => localMap.set(c.id, c));
+        const map = new Map(localMap);
+        (res.data?.cases || []).forEach(c => {
+          const prev = localMap.get(c.id);
+          if (prev && Array.isArray(prev.links) && Array.isArray(c.links)) {
+            c.links = c.links.map((l, idx) => ({
+              ...l,
+              thumb: l.thumb || prev.links[idx]?.thumb || ""
+            }));
+          }
+          map.set(c.id, c);
+        });
+        setCases(Array.from(map.values()).sort((a, b) => (b.date > a.date ? 1 : -1)));
+        renderLedger(); renderSummary();
+        if (!silent) alert(`Pulled ${(res.data?.cases || []).length} cloud cases.`);
+      } finally { setLiveStatus("app", false); }
+    }
+
+    function renderDonut(svgId, legId, data) {
+      const svg = document.getElementById(svgId), leg = document.getElementById(legId);
+      const total = data.reduce((s, d) => s + d.val, 0);
+      if (!total) { svg.innerHTML='<circle cx="21" cy="21" r="15.915" fill="none" stroke="#e2e8f0" stroke-width="4.5"/>'; leg.innerHTML=''; return; }
+      let off = 25, cHtml = "", lHtml = "";
+      data.forEach(d => {
+        const pct = (d.val / total) * 100;
+        cHtml += `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${d.color}" stroke-width="4.5" stroke-dasharray="${pct.toFixed(2)} ${(100-pct).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"></circle>`;
+        off -= pct;
+        lHtml += `<div class="legend-item"><span class="legend-dot" style="background:${d.color}"></span>${d.label}: <b>${d.val}</b></div>`;
+      });
+      svg.innerHTML = cHtml; leg.innerHTML = lHtml;
+    }
+
+    function renderSummary() {
+      const cases = getCases(), total = cases.length;
+      const emerg = cases.filter(c => c.prio === "Emergency").length, noSup = cases.filter(c => c.sup === "No Supervision").length;
+      document.getElementById("sumTotal").textContent = total;
+      document.getElementById("sumElective").textContent = total - emerg;
+      document.getElementById("sumEmergency").textContent = emerg;
+      document.getElementById("sumNoSup").textContent = noSup;
+      document.getElementById("donutUrgTotal").textContent = total;
+      document.getElementById("donutSupTotal").textContent = total;
+      renderDonut("donutUrgency","legendUrgency",[{"label":"Elective","val":total-emerg,"color":"#0284c7"},{"label":"Emergency","val":emerg,"color":"#ef4444"}]);
+      const supMap = {}; cases.forEach(c => supMap[c.sup||"No Supervision"]=(supMap[c.sup||"No Supervision"]||0)+1);
+      renderDonut("donutSupervision","legendSupervision",[{"label":"No Sup","val":supMap["No Supervision"]||0,"color":"#059669"},{"label":"Direct","val":supMap["Direct Supervision"]||0,"color":"#0284c7"},{"label":"Indirect","val":supMap["Indirect Supervision"]||0,"color":"#eab308"}]);
+      const bars = (key, id, col) => {
+        const m = {}; cases.forEach(c => m[c[key]||"N/A"]=(m[c[key]||"N/A"]||0)+1);
+        document.getElementById(id).innerHTML = Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><div class="bar-lbl"><span>${k}</span><span>${v}</span></div><div class="bar-track"><div class="bar-fill" style="width:${total?Math.round(v*100/total):0}%;background:${col}"></div></div></div>`).join("") || "<span style='color:var(--muted)'>No data</span>";
+      };
+      bars("spec","sumSpecList","#00897b"); bars("tech","sumTechList","#0284c7"); bars("asa","sumAsaList","#8b5cf6"); bars("hosp","sumHospList","#0f766e");
+    }
+
+    async function loadAdminData() {
+      setLiveStatus("app", true, "Loading users & UTR requests...");
+      try {
+        const res = await apiGet({ action: "adminListUsers", token: session.token });
+        if (res.status !== "success") return;
+        if (res.config) {
+          appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI();
+          document.getElementById("cfgPrice").value = appConfig.premiumPrice || "499";
+          document.getElementById("cfgUpiId").value = appConfig.upiId || "";
+          document.getElementById("cfgUpiLink").value = appConfig.upiLink || "";
+          document.getElementById("cfgQrUrl").value = appConfig.qrImageUrl || "";
+          document.getElementById("cfgNote").value = appConfig.adminContactNote || "";
+        }
+        const pays = res.payments || [];
+        const users = res.users || [];
+        const issues = res.issues || [];
+        document.getElementById("admTotalUsers").textContent = users.length;
+        document.getElementById("admPremUsers").textContent = users.filter(u => String(u.plan || "").toLowerCase() === "premium").length;
+        document.getElementById("admPendingPay").textContent = pays.filter(p => String(p.status || "").toLowerCase() === "pending").length;
+
+        document.getElementById("adminPayments").innerHTML = `<div class="adm-table-wrap"><table><tr><th>Req</th><th>User</th><th>UTR</th><th>Amt</th><th>Status</th><th>Action</th></tr>` + pays.map(p=>{
+          const st = String(p.status || "pending").toLowerCase();
+          const stCls = st === "approved" ? "st-approved" : (st === "rejected" ? "st-rejected" : "st-pending");
+          return `<tr><td><b>${p.requestId}</b></td><td>${p.loginId||p.email}</td><td><code>${p.utr}</code></td><td>₹${p.amount||""}</td><td><span class="st-pill ${stCls}">${st}</span></td><td>${st==="pending"?`<button class="mini-btn btn-approve" data-pay="${p.requestId}:approve">Approve</button> <button class="mini-btn btn-reject" data-pay="${p.requestId}:reject">Reject</button>`:""}</td></tr>`;
+        }).join("") + `</table></div>`;
+
+        document.getElementById("adminUsers").innerHTML = `<div class="adm-table-wrap"><table><tr><th>User ID</th><th>Email</th><th>Plan</th><th>Expiry</th><th>Action</th></tr>` + users.map(u=>{
+          const curPlan = String(u.plan || "basic").toLowerCase() === "premium" ? "premium" : "basic";
+          const nextPlan = curPlan === "premium" ? "basic" : "premium";
+          const btnLabel = curPlan === "premium" ? "Switch to Basic" : "Give Premium";
+          const btnCls = curPlan === "premium" ? "btn-to-basic" : "btn-to-prem";
+          const plCls = curPlan === "premium" ? "pl-premium" : "pl-basic";
+          return `<tr><td><b>${u.loginId}</b></td><td>${u.email}</td><td><span class="st-pill ${plCls}">${curPlan}</span></td><td>${formatExpiryShort(u.premiumUntil)}</td><td><button class="mini-btn ${btnCls}" data-plan="${u.userId}:${nextPlan}">${btnLabel}</button></td></tr>`;
+        }).join("") + `</table></div>`;
+
+        document.getElementById("adminIssues").innerHTML = `<div class="adm-table-wrap"><table><tr><th>ID</th><th>User</th><th>Message</th></tr>` + issues.map(i=>`<tr><td>${i.issueId}</td><td><b>${i.userIdOrEmail}</b></td><td>${i.message}</td></tr>`).join("") + `</table></div>`;
+      } finally { setLiveStatus("app", false); }
+    }
+
+    async function saveAdminConfig() {
+      setLiveStatus("app", true, "Saving pricing & UPI settings...");
+      try {
+        const res = await apiPost({ action:"adminSaveConfig", token:session.token, premiumPrice:document.getElementById("cfgPrice").value.trim(), upiId:document.getElementById("cfgUpiId").value.trim(), upiLink:document.getElementById("cfgUpiLink").value.trim(), qrImageUrl:document.getElementById("cfgQrUrl").value.trim(), adminContactNote:document.getElementById("cfgNote").value.trim() });
+        document.getElementById("cfgMsg").textContent = res.message || "Saved.";
+        if (res.config) { appConfig = res.config; setLS("lb_app_config", appConfig); applyConfigUI(); }
+      } finally { setLiveStatus("app", false); }
+    }
+
+    function isPremiumUser() {
+      const role = session?.user?.role;
+      const eff = currentPlan();
+      return role === "admin" || eff === "premium" || eff === "admin";
+    }
+
+    function formatExpiryShort(exp) {
+      if (!exp) return "-";
+      const s = String(exp);
+      return s.includes("T") ? s.split("T")[0] : s;
+    }
+
+    function updateUI() {
+      const plan = currentPlan(), count = getCases().length, isBasic = plan === "basic";
+      document.getElementById("planBadge").textContent = isBasic ? `BASIC (${count}/${BASIC_LIMIT})` : plan.toUpperCase();
+      document.getElementById("hdrActionBtn").textContent = session?.token ? "Logout" : "Sign In";
+      document.getElementById("btnGoPremiumHdr").style.display = isPremiumUser() ? "none" : "inline-flex";
+      document.getElementById("uploadSection").style.display = isBasic ? "none" : "block";
+      document.getElementById("btnPullDrive").style.display = isBasic ? "none" : "inline-flex";
+      document.getElementById("btnPushDrive").style.display = isBasic ? "none" : "inline-flex";
+      document.getElementById("basicLimitBanner").style.display = isBasic ? "flex" : "none";
+      document.getElementById("basicLimitText").textContent = `Basic mode (local): ${count}/${BASIC_LIMIT} cases. CSV export enabled; uploads off.`;
+      document.getElementById("nav3").style.display = isAdmin() ? "flex" : "none";
+    }
+
+    function showTab(id) {
+      ["tabLogger","tabLedger","tabSummary","tabAdmin"].forEach((t, i) => {
+        document.getElementById(t).style.display = t === id ? "block" : "none";
+        const nb = document.getElementById("nav" + i); if (nb) nb.classList.toggle("active", t === id);
+      });
+      if (id === "tabLedger") renderLedger();
+      if (id === "tabSummary") renderSummary();
+      if (id === "tabAdmin" && isAdmin()) loadAdminData();
+    }
+
+    // Bind all events cleanly
+    document.getElementById("btnSignIn").addEventListener("click", doSignIn);
+    document.getElementById("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doSignIn(); });
+    document.getElementById("btnContinueBasic").addEventListener("click", continueBasic);
+    document.getElementById("btnToggleIssue").addEventListener("click", toggleIssueBox);
+    document.getElementById("btnSendIssue").addEventListener("click", sendIssueToAdmin);
+    document.getElementById("btnGoPremiumHdr").addEventListener("click", openPremiumOverlay);
+    document.getElementById("btnUpgradeBanner").addEventListener("click", openPremiumOverlay);
+    document.getElementById("btnClosePremium").addEventListener("click", closePremiumOverlay);
+    document.getElementById("btnSendPremium").addEventListener("click", doRegisterPremium);
+    document.getElementById("hdrActionBtn").addEventListener("click", handleHeaderAction);
+    document.getElementById("btnCloseImgModal").addEventListener("click", () => { document.getElementById("imgModal").style.display = "none"; });
+    document.getElementById("imgModal").addEventListener("click", e => { if (e.target.id === "imgModal") e.currentTarget.style.display = "none"; });
+    document.getElementById("premiumOverlay").addEventListener("click", e => { if (e.target.id === "premiumOverlay") closePremiumOverlay(); });
+    document.getElementById("cPrio").addEventListener("change", () => renderAsaPills());
+    document.getElementById("cTech").addEventListener("input", checkAirway);
+    document.getElementById("cSpec").addEventListener("input", renderProcDropdown);
+    document.getElementById("cProc").addEventListener("input", renderProcDropdown);
+    document.getElementById("cProc").addEventListener("focus", renderProcDropdown);
+    document.getElementById("cProc").addEventListener("keydown", e => {
+      const dd = document.getElementById("procDropdown"); if (dd.style.display !== "block") return;
+      if (e.key === "ArrowDown") { e.preventDefault(); ddIndex = Math.min(ddIndex + 1, ddMatches.length - 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); ddIndex = Math.max(ddIndex - 1, 0); }
+      else if (e.key === "Enter" && ddIndex >= 0) { e.preventDefault(); pickProc(ddIndex); return; }
+      else if (e.key === "Escape") { dd.style.display = "none"; return; }
+      dd.querySelectorAll(".suggest-item").forEach((el, idx) => el.classList.toggle("active", idx === ddIndex));
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#cProc") && !e.target.closest("#procDropdown")) document.getElementById("procDropdown").style.display = "none";
+      const pwBtn = e.target.closest("[data-pw-toggle]");
+      if (pwBtn) {
+        const inp = document.getElementById(pwBtn.dataset.pwToggle);
+        const ic = pwBtn.querySelector("i");
+        if (inp) {
+          const reveal = inp.type === "password";
+          inp.type = reveal ? "text" : "password";
+          if (ic) ic.className = reveal ? "ui-ico" : "ui-ico";
+        }
+        return;
+      }
+      const pickEl = e.target.closest("[data-pick]"); if (pickEl) pickProc(Number(pickEl.dataset.pick));
+      const customEl = e.target.closest("[data-custom]"); if (customEl) addCustom(customEl.dataset.custom);
+      const editEl = e.target.closest("[data-edit]"); if (editEl) editCase(editEl.dataset.edit);
+      const delEl = e.target.closest("[data-del]"); if (delEl) delCase(delEl.dataset.del);
+      if (e.target.closest("[data-sync-now]")) flushUploadQueue(false);
+      const prevEl = e.target.closest("[data-preview]");
+      if (prevEl) {
+        const [ci, fi] = prevEl.dataset.preview.split(":").map(Number);
+        const item = window._ledgerRows?.[ci]?.links?.[fi];
+        if (item) {
+          if (item.thumb) {
+            openImgModal(item.thumb, item.url || "");
+          } else if (item.mediaKey) {
+            loadMediaThumb(item.mediaKey).then(dataUrl => openImgModal(dataUrl || "", item.url || ""));
+          } else {
+            openImgModal("", item.url || "");
+          }
+        }
+      }
+      const payEl = e.target.closest("[data-pay]");
+      if (payEl) {
+        const [requestId, decision] = payEl.dataset.pay.split(":");
+        setLiveStatus("app", true, "Updating payment status...");
+        apiPost({ action:"adminReviewPayment", token:session.token, requestId, decision, days:365 }).then(loadAdminData);
+      }
+      const planEl = e.target.closest("[data-plan]");
+      if (planEl) {
+        const [targetUserId, plan] = planEl.dataset.plan.split(":");
+        setLiveStatus("app", true, "Updating user plan...");
+        const premiumUntil = plan==="premium"?new Date(Date.now()+365*86400000).toISOString().slice(0,10):"";
+        apiPost({ action:"adminUpdateUser", token:session.token, targetUserId, plan, premiumUntil }).then(loadAdminData);
+      }
+    });
+    document.getElementById("cFiles").addEventListener("change", handleFileSelection);
+    document.getElementById("saveBtn").addEventListener("click", saveCase);
+    document.getElementById("cancelBtn").addEventListener("click", () => { resetForm(); showTab("tabLedger"); });
+    document.getElementById("btnPullDrive").addEventListener("click", () => pullUserDrive());
+    document.getElementById("btnPushDrive").addEventListener("click", () => pushUserDrive());
+    document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+    document.getElementById("ledgerSearch").addEventListener("input", renderLedger);
+    document.getElementById("btnRefreshAdmin").addEventListener("click", loadAdminData);
+    document.getElementById("btnSaveConfig").addEventListener("click", saveAdminConfig);
+    document.querySelectorAll("nav.b-nav .nav-btn").forEach(nb => nb.addEventListener("click", () => showTab(nb.dataset.tab)));
+
+    document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
+    initMasterData(); applyConfigUI(); updateUI();
+    if (getApiUrl()) apiGet({ action: "config" }).then(r => { if (r?.config) { appConfig = r.config; setLS("lb_app_config", appConfig); applyConfigUI(); } }).catch(() => {});
+    if (!getApiUrl()) {
+      const gm = document.getElementById("gateMsg");
+      if (gm && !gm.textContent) {
+        gm.style.color = "#b45309";
+        gm.textContent = "Library URL detected (not a Web App). Deploy as Web App & paste /exec URL in BACKEND_CONFIG.appsScriptUrl.";
+      }
+    }
+    updateNetBadge();
+    window.addEventListener("online", () => { updateNetBadge(); flushUploadQueue(true); });
+    window.addEventListener("offline", () => { updateNetBadge(); });
+    document.getElementById("netBadge").addEventListener("click", () => flushUploadQueue(false));
+    if (session?.token || basicGuest) {
+      document.getElementById("startGate").style.display = "none";
+      if (isAdmin()) { showTab("tabAdmin"); loadAdminData(); }
+      else if (currentPlan() !== "basic") { flushUploadQueue(true); }
+    }
+  </script>
+</body>
+</html>
