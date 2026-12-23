@@ -94,30 +94,26 @@ jobs:
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
-          python3 - << 'PY'
-          from pathlib import Path
-          gradle_file = Path("android/app/build.gradle")
-          text = gradle_file.read_text(encoding="utf-8")
-          if "signingConfigs" not in text:
-              block = '''
-android {
-    signingConfigs {
-        release {
-            storeFile file("release.keystore")
-            storePassword System.getenv("KEYSTORE_PASSWORD")
-            keyAlias System.getenv("KEY_ALIAS")
-            keyPassword System.getenv("KEY_PASSWORD")
-        }
-    }
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-        }
-    }
-}
-'''
-              gradle_file.write_text(text + "\n" + block, encoding="utf-8")
-          PY
+          if ! grep -q "signingConfigs" android/app/build.gradle; then
+            cat << 'GRADLE' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+          fi
 
       - name: Build Debug APK
         if: inputs.build_type == 'debug'
