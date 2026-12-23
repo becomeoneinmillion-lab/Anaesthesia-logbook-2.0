@@ -11,6 +11,7 @@ on:
         options:
           - debug
           - release-aab
+          - release-apk
 
 permissions:
   contents: read
@@ -33,44 +34,91 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Sync Capacitor Android
+      - name: Ensure PWA webDir exists
         run: |
-          if [ ! -d "android" ]; then
+          mkdir -p www
+          if [ ! -f "www/index.html" ]; then
+            if [ -f "index.html" ]; then
+              cp index.html www/index.html
+            else
+              echo "ERROR: Missing www/index.html and root index.html"
+              exit 1
+            fi
+          fi
+
+      - name: Install dependencies
+        run: |
+          if [ -f "package.json" ]; then
+            if [ -f "package-lock.json" ]; then
+              npm ci
+            else
+              npm install
+            fi
+          else
+            npm init -y
+            npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          fi
+
+      - name: Sync Capacitor Android & repair wrapper if missing
+        run: |
+          RES_BACKUP=""
+          if [ -d "android/app/src/main/res" ]; then
+            RES_BACKUP="$(mktemp -d)"
+            cp -R android/app/src/main/res/. "$RES_BACKUP/"
+          fi
+
+          if [ ! -d "android" ] || [ ! -f "android/gradlew" ] || [ ! -f "android/gradle/wrapper/gradle-wrapper.jar" ]; then
+            rm -rf android
             npx cap add android
           fi
+
+          if [ -n "$RES_BACKUP" ] && [ -d "$RES_BACKUP" ]; then
+            mkdir -p android/app/src/main/res
+            cp -R "$RES_BACKUP"/. android/app/src/main/res/
+            rm -rf "$RES_BACKUP"
+          fi
+
           npx cap sync android
+          chmod +x android/gradlew
 
       - name: Configure release signing (if secrets are set)
-        if: inputs.build_type == 'release-aab' && env.KEYSTORE_BASE64 != ''
+        if: (inputs.build_type == 'release-aab' || inputs.build_type == 'release-apk') && secrets.KEYSTORE_BASE64 != ''
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
-          cat << 'EOF' >> android/app/build.gradle
-
-          android.signingConfigs {
-            release {
-              storeFile file("release.keystore")
-              storePassword System.getenv("KEYSTORE_PASSWORD")
-              keyAlias System.getenv("KEY_ALIAS")
-              keyPassword System.getenv("KEY_PASSWORD")
-            }
-          }
-          android.buildTypes.release.signingConfig = android.signingConfigs.release
-          EOF
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
+          python3 - << 'PY'
+          from pathlib import Path
+          gradle_file = Path("android/app/build.gradle")
+          text = gradle_file.read_text(encoding="utf-8")
+          if "signingConfigs" not in text:
+              block = """
+android {
+    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS")
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
+}
+"""
+              gradle_file.write_text(text + "\n" + block, encoding="utf-8")
+          PY
 
       - name: Build Debug APK
         if: inputs.build_type == 'debug'
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Build Release AAB
         if: inputs.build_type == 'release-aab'
@@ -79,9 +127,16 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew bundleRelease
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Build Release APK
+        if: inputs.build_type == 'release-apk'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload Debug APK artifact
         if: inputs.build_type == 'debug'
@@ -97,4 +152,12 @@ jobs:
         with:
           name: logbook-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-error: true
+
+      - name: Upload Release APK artifact
+        if: inputs.build_type == 'release-apk'
+        uses: actions/upload-artifact@v4
+        with:
+          name: logbook-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-error: true
