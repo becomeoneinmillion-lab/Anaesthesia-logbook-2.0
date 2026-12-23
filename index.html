@@ -103,6 +103,9 @@
     .btn-reject{background:#dc2626!important;color:#fff!important;border:none!important;}
     .btn-to-prem{background:#6d28d9!important;color:#fff!important;border:none!important;}
     .btn-to-basic{background:#0284c7!important;color:#fff!important;border:none!important;}
+
+    .net-pill{font-size:0.65rem;padding:3px 8px;border-radius:999px;font-weight:800;border:1px solid rgba(255,255,255,0.35);background:rgba(15,23,42,0.22);color:#fff;display:inline-flex;align-items:center;gap:4px;}
+    .badge-queue{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
   </style>
 </head>
 <body>
@@ -175,6 +178,7 @@
   <header>
     <h1><i class="fa-solid fa-syringe"></i> Logbook</h1>
     <div class="hdr-right">
+      <span id="netBadge" class="net-pill"><i class="fa-solid fa-wifi"></i> Online</span>
       <span id="planBadge" class="pill-badge">BASIC</span>
       <button type="button" class="pill-badge" id="btnGoPremiumHdr">Get Premium</button>
       <button type="button" class="pill-badge" id="hdrActionBtn">Sign In</button>
@@ -352,6 +356,28 @@
     let basicGuest = getLS("lb_basic_guest", false);
     let appConfig = getLS("lb_app_config", { premiumPrice: "499", upiId: "", upiLink: "", qrImageUrl: "", adminContactNote: "" });
     let stagedUploads = [], curLinks = [], ddIndex = -1, ddMatches = [];
+    let pendingQueue = getLS("lb_upload_queue", []);
+    let isFlushingQueue = false;
+
+    function queueKey() { return "lb_upload_queue_" + (session?.user?.userId || "local_basic"); }
+    function getQueue() { return getLS(queueKey(), []); }
+    function setQueue(q) { setLS(queueKey(), q); updateUI(); }
+
+    function updateNetBadge() {
+      const nb = document.getElementById("netBadge");
+      if (!nb) return;
+      const online = navigator.onLine !== false;
+      const qLen = getQueue().length;
+      if (!online) {
+        nb.innerHTML = `<i class="fa-solid fa-plane-slash"></i> Offline${qLen ? ` (${qLen})` : ""}`;
+        nb.style.background = "rgba(180,83,9,0.85)";
+      } else {
+        nb.innerHTML = qLen
+          ? `<i class="fa-solid fa-cloud-arrow-up"></i> Queue (${qLen})`
+          : `<i class="fa-solid fa-wifi"></i> Cloud Ready`;
+        nb.style.background = "rgba(15,23,42,0.22)";
+      }
+    }
 
     function setLiveStatus(target, show, text) {
       const map = {
@@ -630,15 +656,24 @@
         openPremiumOverlay(); return alert(`Basic limit (${BASIC_LIMIT} cases) reached.`);
       }
       const links = [...curLinks];
+      const caseId = editId || ("C" + Date.now());
       if (plan !== "basic" && stagedUploads.length) {
+        const q = getQueue();
         for (let i = 0; i < stagedUploads.length; i++) {
           const item = stagedUploads[i];
-          setLiveStatus("app", true, `Uploading OT sheet ${i+1} of ${stagedUploads.length}...`);
+          setLiveStatus("app", true, `Uploading OT sheet ${i+1} of ${stagedUploads.length} to cloud...`);
           try {
+            if (navigator.onLine === false) throw new Error("Offline");
             const up = await apiPost({ action: "uploadFile", token: session.token, fileName: item.name, mimeType: item.mimeType, base64Data: item.base64 });
+            if (up.status !== "success") throw new Error(up.message || "Upload failed");
             links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: up.viewUrl || "", fileId: up.fileId || "", thumb: item.base64 || "" });
-          } catch { links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: "", fileId: "", thumb: item.base64 || "" }); }
+          } catch {
+            const qId = "Q_" + Date.now() + "_" + i;
+            q.push({ type: "uploadFile", qId, caseId, linkIndex: links.length, fileName: item.name, mimeType: item.mimeType || "image/jpeg", base64Data: item.base64 });
+            links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: "", fileId: "", thumb: item.base64 || "", queued: true });
+          }
         }
+        setQueue(q);
       }
       const getChk = (name, othId) => {
         const arr = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value);
@@ -648,7 +683,7 @@
       const tech = document.getElementById("cTech").value.trim() || "GA";
       const isAir = /GA|GENERAL|ETT|LMA|SGA|TIVA|DLT/.test(tech.toUpperCase());
       const rec = {
-        id: editId || ("C" + Date.now()), date: document.getElementById("cDate").value,
+        id: caseId, date: document.getElementById("cDate").value,
         hosp: document.getElementById("cHosp").value.trim() || "N/A", patId: document.getElementById("cPatId").value.trim() || "N/A",
         age: document.getElementById("cAge").value.trim() || "N/A", sex: document.getElementById("cSex").value,
         prio: document.getElementById("cPrio").value, sup: document.getElementById("cSup").value,
@@ -704,7 +739,13 @@
       box.innerHTML = rows.map((c, ci) => {
         const links = c.links || [];
         const synced = links.filter(l => l.url).length;
-        const syncBadge = isBasic ? "" : (links.length ? (synced === links.length ? `<span class="badge-ok"><i class="fa-solid fa-cloud-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><i class="fa-solid fa-triangle-exclamation"></i> Local Only (${synced}/${links.length})</span>`) : `<span class="badge-ok">Cloud Ready</span>`);
+        const queuedCount = links.filter(l => l.queued || (!l.url && l.thumb)).length;
+        const dbQueued = getQueue().some(q => q.type === "syncDatabase");
+        const syncBadge = isBasic ? "" : (queuedCount || dbQueued
+          ? `<span class="badge-queue" data-sync-now="1"><i class="fa-solid fa-clock-rotate-left"></i> Queued for Cloud (${links.length - queuedCount}/${links.length})</span>`
+          : (links.length
+              ? (synced === links.length ? `<span class="badge-ok"><i class="fa-solid fa-cloud-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><i class="fa-solid fa-triangle-exclamation"></i> Local Only (${synced}/${links.length})</span>`)
+              : `<span class="badge-ok">Cloud Ready</span>`));
         const mediaHtml = isBasic ? "" : links.map((l, i) => {
           const isPdf = l.mimeType === "application/pdf" || String(l.name || "").toLowerCase().endsWith(".pdf");
           const thumb = String(l.thumb || "");
@@ -752,10 +793,80 @@
       if (currentPlan() === "basic") return openPremiumOverlay();
       setLiveStatus("app", true, "Syncing your logbook to cloud...");
       try {
+        if (navigator.onLine === false) throw new Error("Offline");
         const res = await apiPost({ action: "syncDatabase", token: session.token, allCases: getCases() });
-        if (!silent) alert(res.message || "Synced.");
+        if (res.status !== "success") throw new Error(res.message || "Sync failed");
+        const q = getQueue().filter(x => x.type !== "syncDatabase");
+        setQueue(q);
+        if (!silent) alert(res.message || "Synced to cloud.");
         renderLedger();
+      } catch (e) {
+        const q = getQueue();
+        if (!q.some(x => x.type === "syncDatabase")) {
+          q.push({ type: "syncDatabase", qId: "Q_DB_" + Date.now() });
+          setQueue(q);
+        }
+        if (!silent) alert("Saved offline. Will auto-sync to cloud when connection returns.");
       } finally { setLiveStatus("app", false); }
+    }
+
+    async function flushUploadQueue(silent = true) {
+      if (isFlushingQueue || currentPlan() === "basic" || !session?.token || !getApiUrl()) return;
+      if (navigator.onLine === false) { updateNetBadge(); return; }
+      let q = getQueue();
+      if (!q.length) { updateNetBadge(); return; }
+      isFlushingQueue = true;
+      let changed = false;
+      try {
+        const remaining = [];
+        for (let i = 0; i < q.length; i++) {
+          const job = q[i];
+          if (job.type === "uploadFile") {
+            setLiveStatus("app", true, `Uploading queued file ${i + 1} of ${q.length}...`);
+            try {
+              const up = await apiPost({ action: "uploadFile", token: session.token, fileName: job.fileName, mimeType: job.mimeType, base64Data: job.base64Data });
+              if (up.status === "success" && up.viewUrl) {
+                const cases = getCases();
+                const c = cases.find(x => x.id === job.caseId);
+                if (c && Array.isArray(c.links)) {
+                  const targetLink = c.links[job.linkIndex] || c.links.find(l => l.name === job.fileName && !l.url);
+                  if (targetLink) {
+                    targetLink.url = up.viewUrl;
+                    targetLink.fileId = up.fileId || "";
+                    targetLink.queued = false;
+                    setLS(caseKey(), cases);
+                  }
+                }
+                changed = true;
+              } else {
+                remaining.push(job);
+              }
+            } catch {
+              remaining.push(job);
+            }
+          } else {
+            remaining.push(job);
+          }
+        }
+        const hasDbJob = remaining.some(x => x.type === "syncDatabase");
+        const finalQueue = remaining.filter(x => x.type !== "syncDatabase");
+        if (changed || hasDbJob) {
+          setLiveStatus("app", true, "Syncing queued logbook to cloud...");
+          try {
+            const dbRes = await apiPost({ action: "syncDatabase", token: session.token, allCases: getCases() });
+            if (dbRes.status !== "success") finalQueue.push({ type: "syncDatabase", qId: "Q_DB_" + Date.now() });
+          } catch {
+            finalQueue.push({ type: "syncDatabase", qId: "Q_DB_" + Date.now() });
+          }
+        }
+        setQueue(finalQueue);
+        renderLedger();
+        if (!silent) alert(finalQueue.length ? `${finalQueue.length} item(s) still queued.` : "Cloud queue synced.");
+      } finally {
+        isFlushingQueue = false;
+        setLiveStatus("app", false);
+        updateNetBadge();
+      }
     }
 
     async function pullUserDrive(silent = false) {
@@ -942,7 +1053,7 @@
       const customEl = e.target.closest("[data-custom]"); if (customEl) addCustom(customEl.dataset.custom);
       const editEl = e.target.closest("[data-edit]"); if (editEl) editCase(editEl.dataset.edit);
       const delEl = e.target.closest("[data-del]"); if (delEl) delCase(delEl.dataset.del);
-      if (e.target.closest("[data-sync-now]")) pushUserDrive();
+      if (e.target.closest("[data-sync-now]")) flushUploadQueue(false);
       const prevEl = e.target.closest("[data-preview]");
       if (prevEl) {
         const [ci, fi] = prevEl.dataset.preview.split(":").map(Number);
@@ -986,9 +1097,14 @@
         gm.textContent = "Library URL detected (not a Web App). Deploy as Web App & paste /exec URL in BACKEND_CONFIG.appsScriptUrl.";
       }
     }
+    updateNetBadge();
+    window.addEventListener("online", () => { updateNetBadge(); flushUploadQueue(true); });
+    window.addEventListener("offline", () => { updateNetBadge(); });
+    document.getElementById("netBadge").addEventListener("click", () => flushUploadQueue(false));
     if (session?.token || basicGuest) {
       document.getElementById("startGate").style.display = "none";
       if (isAdmin()) { showTab("tabAdmin"); loadAdminData(); }
+      else if (currentPlan() !== "basic") { flushUploadQueue(true); }
     }
   </script>
 </body>
