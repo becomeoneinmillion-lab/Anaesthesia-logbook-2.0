@@ -586,42 +586,35 @@
       const dl = document.getElementById("imgModalDrive");
       let frame = document.getElementById("imgModalFrame");
       let note = document.getElementById("imgModalNote");
-      if (!frame) {
-        frame = document.createElement("iframe");
-        frame.id = "imgModalFrame";
-        frame.style.cssText = "width:100%;max-width:720px;height:72vh;border:none;border-radius:10px;background:#fff;display:none;";
-        img.parentNode.insertBefore(frame, img.nextSibling);
-      }
+      if (frame) frame.style.display = "none";
       if (!note) {
         note = document.createElement("div");
         note.id = "imgModalNote";
-        note.style.cssText = "color:#e2e8f0;font-size:0.88rem;text-align:center;padding:18px;max-width:420px;display:none;";
-        frame.parentNode.insertBefore(note, frame.nextSibling);
+        note.style.cssText = "color:#e2e8f0;font-size:0.9rem;text-align:center;padding:18px;max-width:420px;display:none;";
+        img.parentNode.insertBefore(note, img.nextSibling);
       }
 
-      const isDataImg = Boolean(src && String(src).startsWith("data:image/"));
-      if (isDataImg) {
-        img.src = src;
+      const raw = String(src || "");
+      if (raw.startsWith("data:image/") || raw.startsWith("blob:")) {
+        img.src = raw;
         img.style.display = "block";
-        frame.style.display = "none";
+        img.style.maxHeight = "82vh";
+        img.style.width = "auto";
         note.style.display = "none";
-      } else if (driveUrl) {
-        const m = String(driveUrl).match(/\/d\/([a-zA-Z0-9_-]+)/);
-        const fid = m ? m[1] : "";
-        img.style.display = "none";
-        if (fid) {
-          frame.src = `https://drive.google.com/file/d/${fid}/preview`;
-          frame.style.display = "block";
-          note.style.display = "none";
-        } else {
-          frame.style.display = "none";
-          note.textContent = "Direct inline preview is unavailable for this file. Use Open in Cloud to view it.";
-          note.style.display = "block";
+      } else if (raw.startsWith("data:application/pdf")) {
+        if (!frame) {
+          frame = document.createElement("iframe");
+          frame.id = "imgModalFrame";
+          frame.style.cssText = "width:100%;max-width:760px;height:78vh;border:none;border-radius:10px;background:#fff;";
+          img.parentNode.insertBefore(frame, img.nextSibling);
         }
+        img.style.display = "none";
+        frame.src = raw;
+        frame.style.display = "block";
+        note.style.display = "none";
       } else {
         img.style.display = "none";
-        frame.style.display = "none";
-        note.textContent = "No preview available for this attachment.";
+        note.textContent = "Preview thumbnail is not cached on this device. Tap Open in Cloud to view the file.";
         note.style.display = "block";
       }
 
@@ -643,8 +636,8 @@
           setLiveStatus("app", true, `Uploading OT sheet ${i+1} of ${stagedUploads.length}...`);
           try {
             const up = await apiPost({ action: "uploadFile", token: session.token, fileName: item.name, mimeType: item.mimeType, base64Data: item.base64 });
-            links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: up.viewUrl || "", fileId: up.fileId || "", thumb: item.mimeType === "image/jpeg" ? item.base64 : "" });
-          } catch { links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: "", fileId: "", thumb: item.mimeType === "image/jpeg" ? item.base64 : "" }); }
+            links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: up.viewUrl || "", fileId: up.fileId || "", thumb: item.base64 || "" });
+          } catch { links.push({ name: item.name, mimeType: item.mimeType || "image/jpeg", url: "", fileId: "", thumb: item.base64 || "" }); }
         }
       }
       const getChk = (name, othId) => {
@@ -714,12 +707,14 @@
         const syncBadge = isBasic ? "" : (links.length ? (synced === links.length ? `<span class="badge-ok"><i class="fa-solid fa-cloud-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><i class="fa-solid fa-triangle-exclamation"></i> Local Only (${synced}/${links.length})</span>`) : `<span class="badge-ok">Cloud Ready</span>`);
         const mediaHtml = isBasic ? "" : links.map((l, i) => {
           const isPdf = l.mimeType === "application/pdf" || String(l.name || "").toLowerCase().endsWith(".pdf");
-          const hasLocalThumb = Boolean(l.thumb && String(l.thumb).startsWith("data:image/"));
-          const previewBtn = hasLocalThumb
-            ? `<img src="${l.thumb}" class="thumb-img" data-preview="${ci}:${i}" alt="Attachment preview">`
-            : (isPdf
-                ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-file-pdf"></i> Preview PDF ${i+1}</button>`
-                : (l.url ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-image"></i> Preview ${i+1}</button>` : ""));
+          const thumb = String(l.thumb || "");
+          const hasImgThumb = thumb.startsWith("data:image/") || thumb.startsWith("blob:");
+          const hasPdfData = thumb.startsWith("data:application/pdf");
+          const previewBtn = hasImgThumb
+            ? `<img src="${thumb}" class="thumb-img" data-preview="${ci}:${i}" alt="Attachment preview">`
+            : (hasPdfData || isPdf
+                ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-file-pdf"></i> Expand PDF ${i+1}</button>`
+                : "");
           return `
             ${previewBtn}
             ${l.url ? `<a href="${l.url}" target="_blank" class="mini-btn" style="background:#0d9488;color:#fff;border:none"><i class="fa-solid fa-cloud"></i> Cloud ${i+1}</a>` : ""}
@@ -953,8 +948,7 @@
         const [ci, fi] = prevEl.dataset.preview.split(":").map(Number);
         const item = window._ledgerRows?.[ci]?.links?.[fi];
         if (item) {
-          const src = (item.thumb && String(item.thumb).startsWith("data:image/")) ? item.thumb : "";
-          openImgModal(src, item.url || "");
+          openImgModal(item.thumb || "", item.url || "");
         }
       }
       const payEl = e.target.closest("[data-pay]");
