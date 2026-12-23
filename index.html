@@ -106,6 +106,10 @@
 
     .net-pill{font-size:0.65rem;padding:3px 8px;border-radius:999px;font-weight:800;border:1px solid rgba(255,255,255,0.35);background:rgba(15,23,42,0.22);color:#fff;display:inline-flex;align-items:center;gap:4px;}
     .badge-queue{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
+
+    .ui-ico{width:1em;height:1em;display:inline-block;vertical-align:-0.14em;flex-shrink:0;}
+    .ui-spin{animation:uiSpin 1s linear infinite;}
+    @keyframes uiSpin{to{transform:rotate(360deg);}}
   </style>
 </head>
 <body>
@@ -121,19 +125,19 @@
         <label>Password</label>
         <div class="pw-wrap">
           <input type="password" id="loginPass" placeholder="Enter your password">
-          <button type="button" class="pw-eye" data-pw-toggle="loginPass" aria-label="Show or hide password"><i class="fa-solid fa-eye"></i></button>
+          <button type="button" class="pw-eye" data-pw-toggle="loginPass" aria-label="Show or hide password"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <button type="button" class="btn btn-pur" id="btnSignIn">Sign In</button>
-      <div id="loginLiveStatus" class="live-status"><i class="fa-solid fa-spinner fa-spin"></i><span id="loginLiveText">Logging in...</span></div>
+      <div id="loginLiveStatus" class="live-status"><svg class="ui-ico ui-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg><span id="loginLiveText">Logging in...</span></div>
       <div id="gateMsg" style="margin-top:8px;text-align:center;font-size:0.8rem;font-weight:700;color:#b91c1c"></div>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0">
       <button type="button" class="btn btn-sec" id="btnContinueBasic">
-        <i class="fa-solid fa-book-open"></i> Continue without Login (Basic User)
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Continue without Login (Basic User)
       </button>
       <div style="text-align:center;margin-top:12px">
         <button type="button" id="btnToggleIssue" style="background:none;border:none;color:var(--acc);font-weight:700;font-size:0.8rem;cursor:pointer;text-decoration:underline">
-          <i class="fa-solid fa-bell"></i> Having login issues? Notify Admin
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Having login issues? Notify Admin
         </button>
       </div>
       <div id="issueBox" style="display:none;margin-top:10px;background:#f8fafc;border:1px solid var(--bdr);border-radius:10px;padding:10px">
@@ -147,7 +151,7 @@
   <div id="premiumOverlay" class="overlay-modal">
     <div class="overlay-card">
       <div class="lbl-row">
-        <h2 style="font-size:1.05rem;color:var(--acc)"><i class="fa-solid fa-crown"></i> Upgrade to Premium</h2>
+        <h2 style="font-size:1.05rem;color:var(--acc)"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Upgrade to Premium</h2>
         <button type="button" class="mini-btn" id="btnClosePremium">Close</button>
       </div>
       <div class="pay-box">
@@ -159,10 +163,10 @@
       <div class="fg"><label>Full Name *</label><input type="text" id="regName" placeholder="e.g., Aravind"></div>
       <div class="fg"><label>Email Address *</label><input type="email" id="regEmail" placeholder="doctor@example.com"></div>
       <div class="fg"><label>Choose User ID *</label><input type="text" id="regLoginId" placeholder="e.g., dr.aravind"></div>
-      <div class="fg"><label>Choose Password *</label><div class="pw-wrap"><input type="password" id="regPass" placeholder="Min 4 characters"><button type="button" class="pw-eye" data-pw-toggle="regPass" aria-label="Show or hide password"><i class="fa-solid fa-eye"></i></button></div></div>
+      <div class="fg"><label>Choose Password *</label><div class="pw-wrap"><input type="password" id="regPass" placeholder="Min 4 characters"><button type="button" class="pw-eye" data-pw-toggle="regPass" aria-label="Show or hide password"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
       <div class="fg"><label>Payment UTR / Ref No. *</label><input type="text" id="regUtr" placeholder="Enter GPay / UPI UTR"></div>
       <button type="button" class="btn btn-pur" id="btnSendPremium">Send Premium Request to Admin</button>
-      <div id="premLiveStatus" class="live-status"><i class="fa-solid fa-spinner fa-spin"></i><span id="premLiveText">Sending request to admin...</span></div>
+      <div id="premLiveStatus" class="live-status"><svg class="ui-ico ui-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg><span id="premLiveText">Sending request to admin...</span></div>
       <div id="premMsg" style="margin-top:8px;font-size:0.8rem;font-weight:700;text-align:center"></div>
     </div>
   </div>
@@ -170,15 +174,15 @@
   <div id="imgModal">
     <img id="imgModalSrc" src="">
     <div style="margin-top:12px;display:flex;gap:10px">
-      <a id="imgModalDrive" href="#" target="_blank" class="mini-btn" style="padding:8px 14px;background:#0284c7;color:#fff;border:none"><i class="fa-solid fa-up-right-from-square"></i> Open in Cloud</a>
+      <a id="imgModalDrive" href="#" target="_blank" class="mini-btn" style="padding:8px 14px;background:#0284c7;color:#fff;border:none"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Open in Cloud</a>
       <button type="button" class="mini-btn" id="btnCloseImgModal" style="padding:8px 14px;background:#ef4444;color:#fff;border:none">Close</button>
     </div>
   </div>
 
   <header>
-    <h1><i class="fa-solid fa-syringe"></i> Logbook</h1>
+    <h1><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L13 3"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg> Logbook</h1>
     <div class="hdr-right">
-      <span id="netBadge" class="net-pill"><i class="fa-solid fa-wifi"></i> Online</span>
+      <span id="netBadge" class="net-pill"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg> Online</span>
       <span id="planBadge" class="pill-badge">BASIC</span>
       <button type="button" class="pill-badge" id="btnGoPremiumHdr">Get Premium</button>
       <button type="button" class="pill-badge" id="hdrActionBtn">Sign In</button>
@@ -186,7 +190,7 @@
   </header>
 
   <div class="container">
-    <div id="appLiveBanner" class="live-status" style="margin-bottom:10px"><i class="fa-solid fa-spinner fa-spin"></i><span id="appLiveText">Syncing...</span></div>
+    <div id="appLiveBanner" class="live-status" style="margin-bottom:10px"><svg class="ui-ico ui-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg><span id="appLiveText">Syncing...</span></div>
 
     <div id="tabLogger">
       <div id="basicLimitBanner" class="warn-box" style="display:none">
@@ -241,7 +245,7 @@
         <div class="fg"><label>Difficult Airway / Special Notes</label><input type="text" id="cDiff" placeholder="e.g. C-MAC, Bougie, Arterial line (or Nil)"></div>
         <div class="fg"><label>Complications</label><div class="pill-group" id="compPills"></div><input type="text" id="cCompOther" placeholder="Other complications..." style="margin-top:6px"></div>
         <div class="card" style="background:#f8fafc;border:1px solid #94a3b8">
-          <div style="font-size:0.84rem;font-weight:800;color:var(--pri-dk);margin-bottom:8px"><i class="fa-solid fa-bed-pulse"></i> Post-op Details</div>
+          <div style="font-size:0.84rem;font-weight:800;color:var(--pri-dk);margin-bottom:8px"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15h20"/><path d="M4 15V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8"/><path d="M4 15v5"/><path d="M20 15v5"/></svg> Post-op Details</div>
           <div class="fg"><label>Post-op Plan</label><div class="pill-group" id="postOpPlanPills"></div><input type="text" id="cPostOpPlanOther" placeholder="Other post-op plan..." style="margin-top:6px"></div>
           <div class="fg"><label>Immediate Post-op Pain Score (NRS 0–10)</label><div class="pill-group" id="painScorePills"></div></div>
         </div>
@@ -251,7 +255,7 @@
           <div id="fileInfo" style="font-size:0.75rem;color:#059669;margin-top:4px;font-weight:700"></div>
           <div id="currFiles" style="margin-top:4px"></div>
         </div>
-        <button type="button" class="btn" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> Save Case</button>
+        <button type="button" class="btn" id="saveBtn"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg> Save Case</button>
         <button type="button" class="btn btn-sec" id="cancelBtn" style="margin-top:8px;display:none">Cancel Edit</button>
       </div>
     </div>
@@ -260,9 +264,9 @@
       <div class="lbl-row" style="margin-bottom:8px">
         <h2 style="font-size:1.05rem">My Logbook Records</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button type="button" class="mini-btn" style="background:#00897b;color:#fff;border:none" id="btnPullDrive"><i class="fa-solid fa-arrows-rotate"></i> Pull Cloud</button>
-          <button type="button" class="mini-btn" style="background:#0284c7;color:#fff;border:none" id="btnPushDrive"><i class="fa-solid fa-cloud-arrow-up"></i> Sync Cloud</button>
-          <button type="button" class="mini-btn" style="background:#0f172a;color:#fff;border:none" id="btnExportCsv"><i class="fa-solid fa-file-csv"></i> CSV</button>
+          <button type="button" class="mini-btn" style="background:#00897b;color:#fff;border:none" id="btnPullDrive"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Pull Cloud</button>
+          <button type="button" class="mini-btn" style="background:#0284c7;color:#fff;border:none" id="btnPushDrive"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 16 12 10"/><polyline points="9 13 12 10 15 13"/></svg> Sync Cloud</button>
+          <button type="button" class="mini-btn" style="background:#0f172a;color:#fff;border:none" id="btnExportCsv"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> CSV</button>
         </div>
       </div>
       <input type="search" id="ledgerSearch" placeholder="Search procedure, diagnosis, patient ID..." style="margin-bottom:10px">
@@ -321,7 +325,7 @@
         </div>
         <h3 style="font-size:0.9rem;margin-bottom:6px;color:#0f172a"><i class="fa-solid fa-receipt" style="color:#d97706"></i> Pending UTR Approvals</h3><div id="adminPayments"></div>
         <h3 style="font-size:0.9rem;margin:14px 0 6px;color:#0f172a"><i class="fa-solid fa-users" style="color:#6d28d9"></i> Users</h3><div id="adminUsers"></div>
-        <h3 style="font-size:0.9rem;margin:14px 0 6px;color:#0f172a"><i class="fa-solid fa-triangle-exclamation" style="color:#dc2626"></i> Login Issues</h3><div id="adminIssues"></div>
+        <h3 style="font-size:0.9rem;margin:14px 0 6px;color:#0f172a"><i class="ui-ico" style="color:#dc2626"></i> Login Issues</h3><div id="adminIssues"></div>
       </div>
     </div>
   </div>
@@ -332,10 +336,10 @@
   <datalist id="techList"></datalist>
 
   <nav class="b-nav">
-    <button type="button" class="nav-btn active" id="nav0" data-tab="tabLogger"><i class="fa-solid fa-notes-medical"></i><span>Log</span></button>
-    <button type="button" class="nav-btn" id="nav1" data-tab="tabLedger"><i class="fa-solid fa-book"></i><span>Ledger</span></button>
-    <button type="button" class="nav-btn" id="nav2" data-tab="tabSummary"><i class="fa-solid fa-chart-pie"></i><span>Summary</span></button>
-    <button type="button" class="nav-btn" id="nav3" data-tab="tabAdmin" style="display:none"><i class="fa-solid fa-users-gear"></i><span>Users</span></button>
+    <button type="button" class="nav-btn active" id="nav0" data-tab="tabLogger"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg><span>Log</span></button>
+    <button type="button" class="nav-btn" id="nav1" data-tab="tabLedger"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Ledger</span></button>
+    <button type="button" class="nav-btn" id="nav2" data-tab="tabSummary"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>Summary</span></button>
+    <button type="button" class="nav-btn" id="nav3" data-tab="tabAdmin" style="display:none"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Users</span></button>
   </nav>
 
   <script>
@@ -359,6 +363,56 @@
     let pendingQueue = getLS("lb_upload_queue", []);
     let isFlushingQueue = false;
 
+    const MEDIA_DB_NAME = "LogbookMediaDB";
+    const MEDIA_STORE = "thumbs";
+    const memThumbCache = new Map();
+
+    function openMediaDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(MEDIA_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(MEDIA_STORE)) db.createObjectStore(MEDIA_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function saveMediaThumb(key, dataUrl) {
+      if (!key || !dataUrl) return;
+      memThumbCache.set(key, dataUrl);
+      const db = await openMediaDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(MEDIA_STORE, "readwrite");
+        tx.objectStore(MEDIA_STORE).put(dataUrl, key);
+      } catch {}
+    }
+
+    async function loadMediaThumb(key) {
+      if (!key) return "";
+      if (memThumbCache.has(key)) return memThumbCache.get(key);
+      const db = await openMediaDB();
+      if (!db) return "";
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(MEDIA_STORE, "readonly");
+          const req = tx.objectStore(MEDIA_STORE).get(key);
+          req.onsuccess = () => {
+            const v = req.result || "";
+            if (v) memThumbCache.set(key, v);
+            resolve(v);
+          };
+          req.onerror = () => resolve("");
+        } catch { resolve(""); }
+      });
+    }
+
+
     function queueKey() { return "lb_upload_queue_" + (session?.user?.userId || "local_basic"); }
     function getQueue() { return getLS(queueKey(), []); }
     function setQueue(q) { setLS(queueKey(), q); updateUI(); }
@@ -369,12 +423,12 @@
       const online = navigator.onLine !== false;
       const qLen = getQueue().length;
       if (!online) {
-        nb.innerHTML = `<i class="fa-solid fa-plane-slash"></i> Offline${qLen ? ` (${qLen})` : ""}`;
+        nb.innerHTML = `<i class="ui-ico"></i> Offline${qLen ? ` (${qLen})` : ""}`;
         nb.style.background = "rgba(180,83,9,0.85)";
       } else {
         nb.innerHTML = qLen
-          ? `<i class="fa-solid fa-cloud-arrow-up"></i> Queue (${qLen})`
-          : `<i class="fa-solid fa-wifi"></i> Cloud Ready`;
+          ? `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 16 12 10"/><polyline points="9 13 12 10 15 13"/></svg> Queue (${qLen})`
+          : `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg> Cloud Ready`;
         nb.style.background = "rgba(15,23,42,0.22)";
       }
     }
@@ -742,9 +796,9 @@
         const queuedCount = links.filter(l => l.queued || (!l.url && l.thumb)).length;
         const dbQueued = getQueue().some(q => q.type === "syncDatabase");
         const syncBadge = isBasic ? "" : (queuedCount || dbQueued
-          ? `<span class="badge-queue" data-sync-now="1"><i class="fa-solid fa-clock-rotate-left"></i> Queued for Cloud (${links.length - queuedCount}/${links.length})</span>`
+          ? `<span class="badge-queue" data-sync-now="1"><i class="ui-ico"></i> Queued for Cloud (${links.length - queuedCount}/${links.length})</span>`
           : (links.length
-              ? (synced === links.length ? `<span class="badge-ok"><i class="fa-solid fa-cloud-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><i class="fa-solid fa-triangle-exclamation"></i> Local Only (${synced}/${links.length})</span>`)
+              ? (synced === links.length ? `<span class="badge-ok"><i class="ui-ico-check"></i> Synced (${synced}/${links.length})</span>` : `<span class="badge-warn" data-sync-now="1"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Local Only (${synced}/${links.length})</span>`)
               : `<span class="badge-ok">Cloud Ready</span>`));
         const mediaHtml = isBasic ? "" : links.map((l, i) => {
           const isPdf = l.mimeType === "application/pdf" || String(l.name || "").toLowerCase().endsWith(".pdf");
@@ -754,11 +808,11 @@
           const previewBtn = hasImgThumb
             ? `<img src="${thumb}" class="thumb-img" data-preview="${ci}:${i}" alt="Attachment preview">`
             : (hasPdfData || isPdf
-                ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="fa-solid fa-file-pdf"></i> Expand PDF ${i+1}</button>`
+                ? `<button type="button" class="mini-btn" data-preview="${ci}:${i}"><i class="ui-ico"></i> Expand PDF ${i+1}</button>`
                 : "");
           return `
             ${previewBtn}
-            ${l.url ? `<a href="${l.url}" target="_blank" class="mini-btn" style="background:#0d9488;color:#fff;border:none"><i class="fa-solid fa-cloud"></i> Cloud ${i+1}</a>` : ""}
+            ${l.url ? `<a href="${l.url}" target="_blank" class="mini-btn" style="background:#0d9488;color:#fff;border:none"><i class="ui-ico"></i> Cloud ${i+1}</a>` : ""}
           `;
         }).join("");
         return `<div class="case-item">
@@ -773,11 +827,23 @@
           </div>
           ${syncBadge ? `<div style="margin:4px 0">${syncBadge}</div>` : ""}
           ${mediaHtml ? `<div class="thumb-row">${mediaHtml}</div>` : ""}
-          <button type="button" class="mini-btn" data-edit="${c.id}"><i class="fa-solid fa-pen"></i> Edit</button>
-          <button type="button" class="mini-btn" style="background:#fee2e2;color:#dc2626;border-color:#fecaca" data-del="${c.id}"><i class="fa-solid fa-trash"></i></button>
+          <button type="button" class="mini-btn" data-edit="${c.id}"><i class="ui-ico"></i> Edit</button>
+          <button type="button" class="mini-btn" style="background:#fee2e2;color:#dc2626;border-color:#fecaca" data-del="${c.id}"><i class="ui-ico"></i></button>
         </div>`;
       }).join("");
       window._ledgerRows = rows;
+      rows.forEach((c, ci) => {
+        (c.links || []).forEach((l, fi) => {
+          if (!l.thumb && l.mediaKey) {
+            loadMediaThumb(l.mediaKey).then(dataUrl => {
+              if (!dataUrl) return;
+              l.thumb = dataUrl;
+              const img = box.querySelector(`img[data-preview="${ci}:${fi}"]`);
+              if (img) img.src = dataUrl;
+            });
+          }
+        });
+      });
     }
 
     function exportCSV() {
@@ -1045,7 +1111,7 @@
         if (inp) {
           const reveal = inp.type === "password";
           inp.type = reveal ? "text" : "password";
-          if (ic) ic.className = reveal ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+          if (ic) ic.className = reveal ? "ui-ico" : "ui-ico";
         }
         return;
       }
@@ -1059,7 +1125,13 @@
         const [ci, fi] = prevEl.dataset.preview.split(":").map(Number);
         const item = window._ledgerRows?.[ci]?.links?.[fi];
         if (item) {
-          openImgModal(item.thumb || "", item.url || "");
+          if (item.thumb) {
+            openImgModal(item.thumb, item.url || "");
+          } else if (item.mediaKey) {
+            loadMediaThumb(item.mediaKey).then(dataUrl => openImgModal(dataUrl || "", item.url || ""));
+          } else {
+            openImgModal("", item.url || "");
+          }
         }
       }
       const payEl = e.target.closest("[data-pay]");
