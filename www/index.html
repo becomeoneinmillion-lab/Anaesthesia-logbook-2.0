@@ -236,7 +236,8 @@
         <div class="fg"><label>ASA Physical Status</label><div class="pill-group" id="asaPills"></div></div>
         <div class="fg">
           <div class="lbl-row"><label style="margin:0">Anaesthesia Technique (HMIS)</label><button type="button" class="mini-btn" data-custom="tech">+ Add Custom</button></div>
-          <input type="text" id="cTech" list="techList" placeholder="Start typing technique...">
+          <input type="text" id="cTech" autocomplete="off" placeholder="Type or tap to pick anaesthesia technique...">
+          <div id="techDropdown" class="suggest-dd"></div>
           <div id="anesHint" style="display:none;margin-top:5px;font-size:0.74rem;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:7px;padding:6px 8px;"></div>
         </div>
         <div id="airwayBox" class="cond-box">
@@ -625,7 +626,7 @@
 
     function initMasterData() {
       const anes = Array.isArray(MASTER_DATA.anaesthesia_types) ? MASTER_DATA.anaesthesia_types : [];
-      document.getElementById("techList").innerHTML = anes.map(t => `<option value="${escapeAttr(cleanText(t.description))}"></option>`).join("");
+      const tl = document.getElementById("techList"); if (tl) tl.innerHTML = anes.map(t => `<option value="${escapeAttr(cleanText(t.description))}"></option>`).join("");
       renderAsaPills("I");
       makePills("comorbidPills","comorbid",COMORBIDS,"checkbox","Nil");
       makePills("analgPills","analgesia",ANALGS,"checkbox","Nil");
@@ -764,14 +765,55 @@
       dd.style.display = "block";
     }
 
+    let techMatches = [], techIndex = -1;
+    let lastSuggestedAnes = { prob: "", alt: "" };
+
+    function renderTechDropdown() {
+      const input = document.getElementById("cTech"), dd = document.getElementById("techDropdown");
+      if (!input || !dd) return;
+      const q = input.value.trim().toLowerCase();
+      const anes = Array.isArray(MASTER_DATA.anaesthesia_types) ? MASTER_DATA.anaesthesia_types : [];
+      const probLower = (lastSuggestedAnes.prob || "").toLowerCase();
+      const altLower = (lastSuggestedAnes.alt || "").toLowerCase();
+
+      const scored = anes
+        .map(t => {
+          const desc = cleanText(t.description);
+          const cat = cleanText(t.category || "Anaesthesia");
+          const dLow = desc.toLowerCase();
+          const cLow = cat.toLowerCase();
+          if (q && !dLow.includes(q) && !cLow.includes(q)) return null;
+
+          let score = 0;
+          if (probLower && (dLow.includes(probLower) || probLower.includes(dLow))) score -= 120;
+          else if (altLower && (dLow.includes(altLower) || altLower.includes(dLow))) score -= 80;
+          if (q && dLow.startsWith(q)) score -= 25;
+          return { desc, cat, score };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (a.score - b.score) || a.desc.localeCompare(b.desc));
+
+      techMatches = scored.slice(0, 60);
+      techIndex = -1;
+      if (!techMatches.length) { dd.style.display = "none"; return; }
+      dd.innerHTML = techMatches.map((m, i) => {
+        const tag = m.score <= -100 ? "Probable" : (m.score <= -70 ? "Alt" : m.cat);
+        return `<div class="suggest-item" data-pick-tech="${i}"><span>${escapeAttr(m.desc)}</span><span class="suggest-meta">${escapeAttr(tag)}</span></div>`;
+      }).join("");
+      dd.style.display = "block";
+    }
+
+    function pickTech(i) {
+      const item = techMatches[i]; if (!item) return;
+      document.getElementById("cTech").value = item.desc;
+      document.getElementById("techDropdown").style.display = "none";
+      checkAirway();
+    }
+
     function applyAnaesthesiaSuggestion(item) {
       const hint = document.getElementById("anesHint");
-      const techInput = document.getElementById("cTech");
       if (!item) { if (hint) hint.style.display = "none"; return; }
-      if (techInput && !techInput.value.trim() && item.probAnes) {
-        techInput.value = item.probAnes;
-        checkAirway();
-      }
+      lastSuggestedAnes = { prob: item.probAnes || "", alt: item.altAnes || "" };
       if (hint && (item.probAnes || item.altAnes)) {
         hint.innerHTML = `<b>Probable:</b> ${escapeAttr(item.probAnes || "N/A")}${item.altAnes ? ` · <b>Alt:</b> ${escapeAttr(item.altAnes)}` : ""}`;
         hint.style.display = "block";
@@ -914,6 +956,7 @@
       document.getElementById("formTitle").style.display = "none"; document.getElementById("cancelBtn").style.display = "none";
       document.getElementById("currFiles").innerHTML = ""; document.getElementById("fileInfo").textContent = "";
       const ah = document.getElementById("anesHint"); if (ah) { ah.style.display = "none"; ah.innerHTML = ""; }
+      lastSuggestedAnes = { prob: "", alt: "" };
       ["cHosp","cPatId","cAge","cSpec","cDiag","cProc","cComOther","cTech","cAirNotes","cAnalgOther","cDiff","cCompOther","cPostOpPlanOther","cFiles"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
       initMasterData(); checkAirway();
@@ -1253,7 +1296,16 @@
     document.getElementById("imgModal").addEventListener("click", e => { if (e.target.id === "imgModal") e.currentTarget.style.display = "none"; });
     document.getElementById("premiumOverlay").addEventListener("click", e => { if (e.target.id === "premiumOverlay") closePremiumOverlay(); });
     document.getElementById("cPrio").addEventListener("change", () => renderAsaPills());
-    document.getElementById("cTech").addEventListener("input", checkAirway);
+    document.getElementById("cTech").addEventListener("input", () => { checkAirway(); renderTechDropdown(); });
+    document.getElementById("cTech").addEventListener("focus", renderTechDropdown);
+    document.getElementById("cTech").addEventListener("keydown", e => {
+      const dd = document.getElementById("techDropdown"); if (!dd || dd.style.display !== "block") return;
+      if (e.key === "ArrowDown") { e.preventDefault(); techIndex = Math.min(techIndex + 1, techMatches.length - 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); techIndex = Math.max(techIndex - 1, 0); }
+      else if (e.key === "Enter" && techIndex >= 0) { e.preventDefault(); pickTech(techIndex); return; }
+      else if (e.key === "Escape") { dd.style.display = "none"; return; }
+      dd.querySelectorAll(".suggest-item").forEach((el, idx) => el.classList.toggle("active", idx === techIndex));
+    });
     document.getElementById("cSpec").addEventListener("input", renderDeptDropdown);
     document.getElementById("cSpec").addEventListener("focus", renderDeptDropdown);
     document.getElementById("cSpec").addEventListener("keydown", e => {
@@ -1288,6 +1340,7 @@
       if (!e.target.closest("#cProc") && !e.target.closest("#procDropdown")) document.getElementById("procDropdown").style.display = "none";
       if (!e.target.closest("#cSpec") && !e.target.closest("#deptDropdown")) document.getElementById("deptDropdown").style.display = "none";
       if (!e.target.closest("#cDiag") && !e.target.closest("#diagDropdown")) document.getElementById("diagDropdown").style.display = "none";
+      if (!e.target.closest("#cTech") && !e.target.closest("#techDropdown")) document.getElementById("techDropdown").style.display = "none";
       const pwBtn = e.target.closest("[data-pw-toggle]");
       if (pwBtn) {
         const inp = document.getElementById(pwBtn.dataset.pwToggle);
@@ -1305,6 +1358,7 @@
       }
       const pickDeptEl = e.target.closest("[data-pick-dept]"); if (pickDeptEl) pickDept(Number(pickDeptEl.dataset.pickDept));
       const pickDiagEl = e.target.closest("[data-pick-diag]"); if (pickDiagEl) pickDiag(Number(pickDiagEl.dataset.pickDiag));
+      const pickTechEl = e.target.closest("[data-pick-tech]"); if (pickTechEl) pickTech(Number(pickTechEl.dataset.pickTech));
       const pickEl = e.target.closest("[data-pick]"); if (pickEl) pickProc(Number(pickEl.dataset.pick));
       const customEl = e.target.closest("[data-custom]"); if (customEl) addCustom(customEl.dataset.custom);
       const editEl = e.target.closest("[data-edit]"); if (editEl) editCase(editEl.dataset.edit);
